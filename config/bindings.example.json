@@ -1,0 +1,26 @@
+{
+  "sourceRevision": "COPY_EXACT_SOURCE_REVISION_FROM_REVIEWED_PLAN",
+  "cases": {
+    "open-feedback-context": {
+      "oracleVerified": false,
+      "readyTarget": {
+        "testId": "REPLACE_WITH_OBSERVED_AUTHENTICATED_APP_LANDMARK"
+      },
+      "actions": [
+        { "op": "goto", "path": "/portal/t/vivabank" },
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "REPLACE_WITH_OBSERVED_FEEDBACK_BUTTON_NAME"
+          }
+        },
+        {
+          "op": "assert",
+          "kind": "visible",
+          "target": { "testId": "REPLACE_WITH_OBSERVED_FEEDBACK_SURFACE_ID" }
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,108 @@
+{
+  "schemaVersion": 1,
+  "issueKey": "PANV-63283",
+  "sourceRevision": "17c8615c4ba29e965b52a59e41df87becdb5e10fc6c82d43ca8703b8ad2bdfd5",
+  "title": "Frontend Feedback Experience: Start Search result or missing-content feedback",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "AC 1 — Start feedback about a Search result\n\n**Given** Search displays one or more results  \n**When** I choose the feedback action for a specific result  \n**Then** the structured feedback form opens for that result  \n**And** no rating, reaction, or feedback record is stored until I submit the form.\n\n\n\n\n‌"
+    },
+    {
+      "id": "AC2",
+      "text": "AC 2 — Carry the Search-result context into the form\n\n**Given** I start feedback from a specific Search result  \n**When** the structured feedback form opens  \n**Then** it captures the Search query, result title and document ID as read-only context  \n**And** identifies the scenario as feedback about a Search result."
+    },
+    {
+      "id": "AC3",
+      "text": "AC 3 — Start missing-content feedback\n\n**Given** Search returns no results  \n**When** I choose the “Couldn’t find what you needed?” action  \n**Then** the structured feedback form opens for missing content  \n**And** it captures my Search query as read-only context  \n**And** it does not associate the feedback with a selected result or document  \n**And** no feedback record is stored until I submit the form.\n\n\n\n\n‌"
+    },
+    {
+      "id": "AC4",
+      "text": "AC 4 — Keep the two Search scenarios distinguishable\n\n**Given** I submit structured feedback from Search  \n**When** the feedback item is created  \n**Then** Search is recorded as its source  \n**And** the item retains whether it concerns a specific Search result or content the user could not find  \n**And** feedback about a result retains that result’s title and document ID  \n**And** missing-content feedback does not require a result or document ID  \n**And** the two scenarios can be distinguished in feedback management and reporting."
+    },
+    {
+      "id": "AC5",
+      "text": "AC 5 — Return to Search without creating feedback\n\n**Given** I opened structured feedback from a Search result or empty Search state  \n**When** I cancel or close the form without submitting  \n**Then** I return to Search with my existing query and results or empty state preserved  \n**And** no rating, reaction, or feedback item is created."
+    }
+  ],
+  "cases": [
+    {
+      "id": "ac1-acceptance",
+      "title": "PANV-63283: AC 1 — Start feedback about a Search result",
+      "acIds": ["AC1"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "**Given** Search displays one or more results",
+        "**When** I choose the feedback action for a specific result",
+        "**And** no rating, reaction, or feedback record is stored until I submit the form.",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 1 — Start feedback about a Search result\n\n**Given** Search displays one or more results  \n**When** I choose the feedback action for a specific result  \n**Then** the structured feedback form opens for that result  \n**And** no rating, reaction, or feedback record is stored until I submit the form.\n\n\n\n\n‌",
+      "readiness": "manual"
+    },
+    {
+      "id": "ac2-acceptance",
+      "title": "PANV-63283: AC 2 — Carry the Search-result context into the form",
+      "acIds": ["AC2"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "**Given** I start feedback from a specific Search result",
+        "**When** the structured feedback form opens",
+        "**And** identifies the scenario as feedback about a Search result.",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 2 — Carry the Search-result context into the form\n\n**Given** I start feedback from a specific Search result  \n**When** the structured feedback form opens  \n**Then** it captures the Search query, result title and document ID as read-only context  \n**And** identifies the scenario as feedback about a Search result.",
+      "readiness": "manual"
+    },
+    {
+      "id": "ac3-acceptance",
+      "title": "PANV-63283: AC 3 — Start missing-content feedback",
+      "acIds": ["AC3"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "**Given** Search returns no results",
+        "**When** I choose the “Couldn’t find what you needed?” action",
+        "**And** it captures my Search query as read-only context",
+        "**And** it does not associate the feedback with a selected result or document",
+        "**And** no feedback record is stored until I submit the form.",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 3 — Start missing-content feedback\n\n**Given** Search returns no results  \n**When** I choose the “Couldn’t find what you needed?” action  \n**Then** the structured feedback form opens for missing content  \n**And** it captures my Search query as read-only context  \n**And** it does not associate the feedback with a selected result or document  \n**And** no feedback record is stored until I submit the form.\n\n\n\n\n‌",
+      "readiness": "manual"
+    },
+    {
+      "id": "ac4-acceptance",
+      "title": "PANV-63283: AC 4 — Keep the two Search scenarios distinguishable",
+      "acIds": ["AC4"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "**Given** I submit structured feedback from Search",
+        "**When** the feedback item is created",
+        "**And** the item retains whether it concerns a specific Search result or content the user could not find",
+        "**And** feedback about a result retains that result’s title and document ID",
+        "**And** missing-content feedback does not require a result or document ID",
+        "**And** the two scenarios can be distinguished in feedback management and reporting.",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 4 — Keep the two Search scenarios distinguishable\n\n**Given** I submit structured feedback from Search  \n**When** the feedback item is created  \n**Then** Search is recorded as its source  \n**And** the item retains whether it concerns a specific Search result or content the user could not find  \n**And** feedback about a result retains that result’s title and document ID  \n**And** missing-content feedback does not require a result or document ID  \n**And** the two scenarios can be distinguished in feedback management and reporting.",
+      "readiness": "manual"
+    },
+    {
+      "id": "ac5-acceptance",
+      "title": "PANV-63283: AC 5 — Return to Search without creating feedback",
+      "acIds": ["AC5"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "**Given** I opened structured feedback from a Search result or empty Search state",
+        "**When** I cancel or close the form without submitting",
+        "**And** no rating, reaction, or feedback item is created.",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 5 — Return to Search without creating feedback\n\n**Given** I opened structured feedback from a Search result or empty Search state  \n**When** I cancel or close the form without submitting  \n**Then** I return to Search with my existing query and results or empty state preserved  \n**And** no rating, reaction, or feedback item is created.",
+      "readiness": "manual"
+    }
+  ],
+  "clarifications": [
+    "Draft per criterion; QA must split independent scenarios, confirm fixtures/oracles and review semantic completeness. Not runnable bindings or verified coverage."
+  ]
+}

@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env
+.env.*
+!.env.example
+.state/
+work/
+artifacts/
+playwright-report/
+test-results/
+.auth/
+validation-evidence/

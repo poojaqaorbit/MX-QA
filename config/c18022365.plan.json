@@ -1,0 +1,33 @@
+{
+  "schemaVersion": 1,
+  "issueKey": "PANV-63279",
+  "sourceRevision": "c7f0845ea10805435384a83c920e903d50fdd1b2510cb03d0f993db2de25a319",
+  "title": "Frontend Feedback Experience: Open document feedback and existing active items",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "AC 1 - Open feedback in document context\nGiven I am reading a document\nWhen I view its title-bar feedback entry point\nThen I see its feedback icon and count with a count-aware tooltip.\nWhen I hover over the entry point\nThen the feedback preview opens, and it dismisses when the pointer leaves its shared interaction area or I press Escape.\nWhen I choose its Submit feedback action\nThen the feedback experience opens for that document without replacing it, and I can return to the same document position."
+    }
+  ],
+  "cases": [
+    {
+      "id": "ac1-acceptance",
+      "title": "PANV-63279: AC 1 - Open feedback in document context",
+      "acIds": ["AC1"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "Given I am reading a document",
+        "When I view its title-bar feedback entry point",
+        "When I hover over the entry point",
+        "When I choose its Submit feedback action",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 1 - Open feedback in document context\nGiven I am reading a document\nWhen I view its title-bar feedback entry point\nThen I see its feedback icon and count with a count-aware tooltip.\nWhen I hover over the entry point\nThen the feedback preview opens, and it dismisses when the pointer leaves its shared interaction area or I press Escape.\nWhen I choose its Submit feedback action\nThen the feedback experience opens for that document without replacing it, and I can return to the same document position.",
+      "readiness": "manual",
+      "reviewed": true
+    }
+  ],
+  "clarifications": [
+    "Verify the count-aware tooltip, hover preview, dismissal by pointer exit and Escape, and return to the same document position in MX QA before enabling execution."
+  ]
+}

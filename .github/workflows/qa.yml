@@ -1,0 +1,96 @@
+name: MX QA foundation
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 0 * * 1-5'
+permissions:
+  contents: read
+concurrency:
+  group: qa-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  framework:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npx playwright install --with-deps chromium
+      - name: Run local API and browser tests
+        run: npx playwright test --project=local-api --project=local
+      - name: Reject flaky, skipped or failed local results
+        if: always()
+        run: node scripts/gate.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: local-framework-evidence
+          path: |
+            artifacts/
+            playwright-report/
+            test-results/
+          retention-days: 7
+  live:
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    environment: mx-qa
+    timeout-minutes: 30
+    env:
+      MX_BUILD: ${{ vars.MX_BUILD }}
+      MX_READY_TEST_ID: ${{ vars.MX_READY_TEST_ID }}
+      MX_STORAGE_STATE: .auth/viewer.json
+      MX_BASE_URL: https://qa-dev.panviva.io
+      MX_PORTAL_PATH: /portal/t/vivabank/collaboration
+      JIRA_BASE_URL: https://uplandsoftware.atlassian.net
+      JIRA_AC_FIELD: customfield_12500
+      JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+      JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+      MX_PLAN_PATH: ${{ vars.MX_PLAN_PATH }}
+      MX_BINDINGS_PATH: ${{ vars.MX_BINDINGS_PATH }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci
+      - name: Require live configuration
+        env:
+          MX_AUTH_STATE_JSON: ${{ secrets.MX_AUTH_STATE_JSON }}
+        run: |
+          node --input-type=module <<'JS'
+          import {mkdirSync,writeFileSync} from 'node:fs';
+          for (const key of ['MX_AUTH_STATE_JSON','MX_BUILD','MX_READY_TEST_ID','MX_PLAN_PATH','MX_BINDINGS_PATH']) {
+            if (!process.env[key]) throw new Error(`BLOCKED: missing ${key}`);
+          }
+          mkdirSync('.auth',{recursive:true,mode:0o700});
+          writeFileSync('.auth/viewer.json',process.env.MX_AUTH_STATE_JSON,{mode:0o600});
+          JS
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:live
+      - run: npm run workflow -- "$MX_PLAN_PATH" "$MX_BINDINGS_PATH"
+      - name: Require clean live result
+        if: always()
+        run: node scripts/gate.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: live-qa-evidence
+          path: |
+            artifacts/
+            playwright-report/
+            test-results/
+            work/workflow-record.json
+            work/report.json
+          retention-days: 7
+      - name: Remove temporary authentication state
+        if: always()
+        run: node --input-type=module -e "import {rmSync} from 'node:fs';rmSync('.auth',{recursive:true,force:true});"

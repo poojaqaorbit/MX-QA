@@ -1,0 +1,100 @@
+{
+  "schemaVersion": 1,
+  "issueKey": "PANV-63282",
+  "sourceRevision": "c9142e7c4d573bff8b23491f6f9bdd1b405d07e092a7e0676ecfe0636fa4f4f2",
+  "title": "Frontend Feedback Experience: Start selected-passage feedback",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "AC 1 - Offer feedback on selection**\n\nGiven I select text in a document body\n\nWhen the selection is valid\n\nThen a **“Feedback on selection”** action appears above the selection and can be activated by keyboard.\n\n‌"
+    },
+    {
+      "id": "AC2",
+      "text": "AC 2 - Show selected text**\n\nGiven I start feedback from selected text\n\nWhen the form opens\n\nThen it shows the captured passage and its read-only document, section, and subsection or task context; when the passage exceeds **three rendered lines**, its preview is collapsed with a **“Show more”** control.\n\n‌"
+    },
+    {
+      "id": "AC3",
+      "text": "AC 3 - Show the full passage preview**\n\nGiven the selected passage exceeds three rendered lines\n\nWhen the feedback form opens\n\nThen the passage is shown in a collapsed preview.\n\nAnd I can use **“Show more”** to inspect the full captured text and **“Show less”** to collapse the preview again.\n\nAnd neither action changes the captured passage.\n\n‌"
+    },
+    {
+      "id": "AC4",
+      "text": "AC 4 - Handle a selection across targets**\n\nGiven my selection crosses a section or task boundary\n\nWhen I attempt to start feedback on that selection\n\nThen I see clear, accessible guidance asking me to select within one supported section or task, instead of the selection feedback action.\n\n‌"
+    },
+    {
+      "id": "AC5",
+      "text": "AC 5 - Keep target and reading place**\n\nGiven I submit or cancel selected-passage feedback\n\nWhen I return to the document or open the saved feedback later\n\nThen my prior reading place is retained on cancel, focus returns to the control that opened the form, and the saved item includes its selected text and a link to the relevant section."
+    }
+  ],
+  "cases": [
+    {
+      "id": "ac1-acceptance",
+      "title": "PANV-63282: AC 1 - Offer feedback on selection",
+      "acIds": ["AC1"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "Given I select text in a document body",
+        "When the selection is valid",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 1 - Offer feedback on selection**\n\nGiven I select text in a document body\n\nWhen the selection is valid\n\nThen a **“Feedback on selection”** action appears above the selection and can be activated by keyboard.\n\n‌",
+      "readiness": "manual"
+    },
+    {
+      "id": "ac2-acceptance",
+      "title": "PANV-63282: AC 2 - Show selected text",
+      "acIds": ["AC2"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "Given I start feedback from selected text",
+        "When the form opens",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 2 - Show selected text**\n\nGiven I start feedback from selected text\n\nWhen the form opens\n\nThen it shows the captured passage and its read-only document, section, and subsection or task context; when the passage exceeds **three rendered lines**, its preview is collapsed with a **“Show more”** control.\n\n‌",
+      "readiness": "manual"
+    },
+    {
+      "id": "ac3-acceptance",
+      "title": "PANV-63282: AC 3 - Show the full passage preview",
+      "acIds": ["AC3"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "Given the selected passage exceeds three rendered lines",
+        "When the feedback form opens",
+        "And I can use **“Show more”** to inspect the full captured text and **“Show less”** to collapse the preview again.",
+        "And neither action changes the captured passage.",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 3 - Show the full passage preview**\n\nGiven the selected passage exceeds three rendered lines\n\nWhen the feedback form opens\n\nThen the passage is shown in a collapsed preview.\n\nAnd I can use **“Show more”** to inspect the full captured text and **“Show less”** to collapse the preview again.\n\nAnd neither action changes the captured passage.\n\n‌",
+      "readiness": "manual"
+    },
+    {
+      "id": "ac4-acceptance",
+      "title": "PANV-63282: AC 4 - Handle a selection across targets",
+      "acIds": ["AC4"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "Given my selection crosses a section or task boundary",
+        "When I attempt to start feedback on that selection",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 4 - Handle a selection across targets**\n\nGiven my selection crosses a section or task boundary\n\nWhen I attempt to start feedback on that selection\n\nThen I see clear, accessible guidance asking me to select within one supported section or task, instead of the selection feedback action.\n\n‌",
+      "readiness": "manual"
+    },
+    {
+      "id": "ac5-acceptance",
+      "title": "PANV-63282: AC 5 - Keep target and reading place",
+      "acIds": ["AC5"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "Given I submit or cancel selected-passage feedback",
+        "When I return to the document or open the saved feedback later",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 5 - Keep target and reading place**\n\nGiven I submit or cancel selected-passage feedback\n\nWhen I return to the document or open the saved feedback later\n\nThen my prior reading place is retained on cancel, focus returns to the control that opened the form, and the saved item includes its selected text and a link to the relevant section.",
+      "readiness": "manual"
+    }
+  ],
+  "clarifications": [
+    "Draft per criterion; QA must split independent scenarios, confirm fixtures/oracles and review semantic completeness. Not runnable bindings or verified coverage."
+  ]
+}

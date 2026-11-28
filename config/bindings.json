@@ -1,0 +1,64 @@
+{
+  "sourceRevision": "c7f0845ea10805435384a83c920e903d50fdd1b2510cb03d0f993db2de25a319",
+  "cases": {
+    "ac1-acceptance": {
+      "oracleVerified": false,
+      "repeatable": false,
+      "readyTarget": {
+        "role": "heading",
+        "name": "Collaboration"
+      },
+      "actions": [
+        {
+          "op": "goto",
+          "path": "/vivabank/"
+        },
+        {
+          "op": "fill",
+          "target": {
+            "role": "combobox",
+            "name": "Search documents"
+          },
+          "value": "Feedback Test"
+        },
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "Submit search"
+          }
+        },
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "Standard 19 June 2026 Feedback Test Tasks"
+          }
+        },
+        {
+          "op": "assert",
+          "kind": "visible",
+          "target": {
+            "role": "heading",
+            "name": "Feedback Test"
+          }
+        },
+        {
+          "op": "click",
+          "target": {
+            "role": "button",
+            "name": "View feedback for this document"
+          }
+        },
+        {
+          "op": "assert",
+          "kind": "visible",
+          "target": {
+            "role": "dialog",
+            "name": "Feedback on this document"
+          }
+        }
+      ]
+    }
+  }
+}

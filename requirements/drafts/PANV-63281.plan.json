@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "issueKey": "PANV-63281",
+  "sourceRevision": "740e0e6f393d87e60a9cf77ddf414bd940a57172caf6002275869724a85aabb5",
+  "title": "Frontend Feedback Experience: Start section-scoped feedback",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "AC 1 — Scenario: Start from a section**\n\nGiven I am viewing a document section\n\nWhen I choose feedback for that section\n\nThen the form opens with the document and selected section shown as read-only context."
+    },
+    {
+      "id": "AC2",
+      "text": "AC 2 — Scenario: Capture section identity**\n\nGiven I submit section feedback\n\nWhen the item is created\n\nThen its document ID, version, section ID, and subsection or task where present are recorded with the item."
+    },
+    {
+      "id": "AC3",
+      "text": "AC 3 — Scenario: Preserve source link**\n\nGiven feedback is submitted for a section\n\nWhen I later open the item and choose View document\n\nThen the Viewer opens the relevant document section.\n\n\n\n\n‌"
+    },
+    {
+      "id": "AC4",
+      "text": "AC 4 — Scenario: Cancel section feedback**\n\nGiven I opened the form from a section\n\nWhen I cancel\n\nThen I return to the same section without creating an item."
+    }
+  ],
+  "cases": [
+    {
+      "id": "ac1-acceptance",
+      "title": "PANV-63281: AC 1 — Scenario: Start from a section",
+      "acIds": ["AC1"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "Given I am viewing a document section",
+        "When I choose feedback for that section",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 1 — Scenario: Start from a section**\n\nGiven I am viewing a document section\n\nWhen I choose feedback for that section\n\nThen the form opens with the document and selected section shown as read-only context.",
+      "readiness": "manual"
+    },
+    {
+      "id": "ac2-acceptance",
+      "title": "PANV-63281: AC 2 — Scenario: Capture section identity",
+      "acIds": ["AC2"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "Given I submit section feedback",
+        "When the item is created",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 2 — Scenario: Capture section identity**\n\nGiven I submit section feedback\n\nWhen the item is created\n\nThen its document ID, version, section ID, and subsection or task where present are recorded with the item.",
+      "readiness": "manual"
+    },
+    {
+      "id": "ac3-acceptance",
+      "title": "PANV-63281: AC 3 — Scenario: Preserve source link",
+      "acIds": ["AC3"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "Given feedback is submitted for a section",
+        "When I later open the item and choose View document",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 3 — Scenario: Preserve source link**\n\nGiven feedback is submitted for a section\n\nWhen I later open the item and choose View document\n\nThen the Viewer opens the relevant document section.\n\n\n\n\n‌",
+      "readiness": "manual"
+    },
+    {
+      "id": "ac4-acceptance",
+      "title": "PANV-63281: AC 4 — Scenario: Cancel section feedback",
+      "acIds": ["AC4"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "Given I opened the form from a section",
+        "When I cancel",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 4 — Scenario: Cancel section feedback**\n\nGiven I opened the form from a section\n\nWhen I cancel\n\nThen I return to the same section without creating an item.",
+      "readiness": "manual"
+    }
+  ],
+  "clarifications": [
+    "Draft per criterion; QA must split independent scenarios, confirm fixtures/oracles and review semantic completeness. Not runnable bindings or verified coverage."
+  ]
+}

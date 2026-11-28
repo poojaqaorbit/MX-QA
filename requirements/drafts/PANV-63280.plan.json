@@ -1,0 +1,81 @@
+{
+  "schemaVersion": 1,
+  "issueKey": "PANV-63280",
+  "sourceRevision": "1f0269f2aea9ba6759870d16d01f4310be2dce121efea4433bfb402bddcfd103",
+  "title": "Frontend Feedback Experience: Carry document context into the form",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "AC 1 — Scenario: Open the document form**\n\nGiven I start feedback from a document\n\nWhen the form appears\n\nThen it displays that document's name as read-only context and does not ask me to type it."
+    },
+    {
+      "id": "AC2",
+      "text": "AC 2 — Scenario: Capture source metadata**\n\nGiven I submit feedback from a document\n\nWhen the item is created\n\nThen the source document ID, document name, current version, and my submitter identity are recorded from context and cannot be edited in the Viewer form."
+    },
+    {
+      "id": "AC3",
+      "text": "AC 3 — Scenario: Keep contexts distinct**\n\nGiven I have viewed feedback for one document\n\nWhen I open feedback from another document\n\nThen the form shows and submits the second document's context, without carrying the first document's identity."
+    },
+    {
+      "id": "AC4",
+      "text": "AC 4 — Scenario: Return without losing place**\n\nGiven I opened the form from a document\n\nWhen I cancel and return\n\nThen no feedback is submitted and I return to my previous document position."
+    }
+  ],
+  "cases": [
+    {
+      "id": "ac1-acceptance",
+      "title": "PANV-63280: AC 1 — Scenario: Open the document form",
+      "acIds": ["AC1"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "Given I start feedback from a document",
+        "When the form appears",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 1 — Scenario: Open the document form**\n\nGiven I start feedback from a document\n\nWhen the form appears\n\nThen it displays that document's name as read-only context and does not ask me to type it.",
+      "readiness": "manual"
+    },
+    {
+      "id": "ac2-acceptance",
+      "title": "PANV-63280: AC 2 — Scenario: Capture source metadata",
+      "acIds": ["AC2"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "Given I submit feedback from a document",
+        "When the item is created",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 2 — Scenario: Capture source metadata**\n\nGiven I submit feedback from a document\n\nWhen the item is created\n\nThen the source document ID, document name, current version, and my submitter identity are recorded from context and cannot be edited in the Viewer form.",
+      "readiness": "manual"
+    },
+    {
+      "id": "ac3-acceptance",
+      "title": "PANV-63280: AC 3 — Scenario: Keep contexts distinct",
+      "acIds": ["AC3"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "Given I have viewed feedback for one document",
+        "When I open feedback from another document",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 3 — Scenario: Keep contexts distinct**\n\nGiven I have viewed feedback for one document\n\nWhen I open feedback from another document\n\nThen the form shows and submits the second document's context, without carrying the first document's identity.",
+      "readiness": "manual"
+    },
+    {
+      "id": "ac4-acceptance",
+      "title": "PANV-63280: AC 4 — Scenario: Return without losing place",
+      "acIds": ["AC4"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "Given I opened the form from a document",
+        "When I cancel and return",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 4 — Scenario: Return without losing place**\n\nGiven I opened the form from a document\n\nWhen I cancel and return\n\nThen no feedback is submitted and I return to my previous document position.",
+      "readiness": "manual"
+    }
+  ],
+  "clarifications": [
+    "Draft per criterion; QA must split independent scenarios, confirm fixtures/oracles and review semantic completeness. Not runnable bindings or verified coverage."
+  ]
+}

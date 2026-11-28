@@ -1,0 +1,9 @@
+{
+  "issueKey": "PANV-63279",
+  "sourceRevision": "c7f0845ea10805435384a83c920e903d50fdd1b2510cb03d0f993db2de25a319",
+  "projectId": 97,
+  "suiteId": 64881,
+  "cases": {
+    "ac1-acceptance": 18022365
+  }
+}

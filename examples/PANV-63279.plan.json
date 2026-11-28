@@ -1,0 +1,158 @@
+{
+  "schemaVersion": 1,
+  "issueKey": "PANV-63279",
+  "sourceRevision": "snapshot-replace-after-pull-and-generation",
+  "title": "Frontend Feedback Experience: Open document feedback and existing active items",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "Open feedback in document context and return to the same document position."
+    },
+    {
+      "id": "AC2",
+      "text": "Show readable New, Under Review and In Progress items with status and a way to open each; Closed and archived items are absent."
+    },
+    {
+      "id": "AC3",
+      "text": "Add New Feedback opens the submission form in the current document context."
+    },
+    {
+      "id": "AC4",
+      "text": "Show a loading state during fetch, or an empty message with Add New Feedback for an empty result."
+    },
+    {
+      "id": "AC5",
+      "text": "Close/cancel returns to the same document and reading position without creating an item."
+    },
+    {
+      "id": "AC6",
+      "text": "Layout matches prototype v1.2; typography, colours and sizes use Canopy M3 roles/tokens, including verified Upland title typography."
+    },
+    {
+      "id": "AC7",
+      "text": "Material Symbols Outlined rate_review; 24px, fill 0, weight 400, default interactive-secondary #555F6D."
+    },
+    {
+      "id": "AC8",
+      "text": "More actions items text-only with no icons; favourite wording changes by state and uses normal menu text colour."
+    }
+  ],
+  "cases": [
+    {
+      "id": "open-feedback-context",
+      "title": "Open Feedback without losing document context",
+      "acIds": ["AC1"],
+      "preconditions": "A known document is open at a nonzero reading position.",
+      "steps": [
+        "Record document and reading position.",
+        "Open its Submit feedback action."
+      ],
+      "expected": "Feedback opens for the same document without replacing it; returning preserves position.",
+      "readiness": "ready"
+    },
+    {
+      "id": "active-items",
+      "title": "Show only readable active Feedback items",
+      "acIds": ["AC2"],
+      "preconditions": "Seed readable New, Under Review, In Progress, Closed and archived records for one document.",
+      "steps": [
+        "Open document Feedback.",
+        "Inspect statuses and open actions."
+      ],
+      "expected": "Readable active items appear with statuses and opening actions; Closed/archived items are absent.",
+      "readiness": "ready"
+    },
+    {
+      "id": "start-new",
+      "title": "Start new Feedback in document context",
+      "acIds": ["AC3"],
+      "preconditions": "Document Feedback view is open.",
+      "steps": ["Select Add New Feedback."],
+      "expected": "Submission form opens with the current document context.",
+      "readiness": "ready"
+    },
+    {
+      "id": "loading-state",
+      "title": "Display Feedback loading state",
+      "acIds": ["AC4"],
+      "preconditions": "Document is available and feedback retrieval can be delayed in an approved fixture.",
+      "steps": [
+        "Delay feedback response.",
+        "Open Feedback and inspect the pending state."
+      ],
+      "expected": "Loading indication is visible while the request is pending.",
+      "readiness": "ready"
+    },
+    {
+      "id": "empty-state",
+      "title": "Display empty Feedback state",
+      "acIds": ["AC4"],
+      "preconditions": "A document has no readable active items.",
+      "steps": ["Open document Feedback."],
+      "expected": "Empty message and Add New Feedback action appear.",
+      "readiness": "ready"
+    },
+    {
+      "id": "cancel-return",
+      "title": "Cancel Feedback without creating an item",
+      "acIds": ["AC5"],
+      "preconditions": "Record document, reading position and initial item set.",
+      "steps": [
+        "Open Feedback.",
+        "Close or cancel the surface.",
+        "Check document position and item set."
+      ],
+      "expected": "Same document/position retained; no item was created.",
+      "readiness": "ready"
+    },
+    {
+      "id": "canopy-baseline",
+      "title": "Match pinned typography and layout baseline",
+      "acIds": ["AC6"],
+      "preconditions": "Approved prototype v1.2 and exact Canopy M3/Upland title role definitions are available.",
+      "steps": [
+        "Open entry point and active-feedback view.",
+        "Compare agreed states to approved layout/token baseline."
+      ],
+      "expected": "Controls/layout match v1.2 and styles use specified roles/tokens.",
+      "readiness": "needs-clarification"
+    },
+    {
+      "id": "feedback-icon",
+      "title": "Match Submit Feedback icon styling",
+      "acIds": ["AC7"],
+      "preconditions": "Title bar Submit feedback action is rendered in default state.",
+      "steps": [
+        "Inspect icon identity, size, font variation settings and colour."
+      ],
+      "expected": "Outlined rate_review icon; 24px; fill 0; weight 400; default colour #555F6D.",
+      "readiness": "ready"
+    },
+    {
+      "id": "menu-text-only",
+      "title": "Display text-only More actions menu",
+      "acIds": ["AC8"],
+      "preconditions": "Known document open.",
+      "steps": ["Open More actions.", "Inspect every menu item."],
+      "expected": "Items contain text without menu icons.",
+      "readiness": "ready"
+    },
+    {
+      "id": "favourite-menu-states",
+      "title": "Show correct favourite action in both states",
+      "acIds": ["AC8"],
+      "preconditions": "Two isolated fixtures: document not favourited and favourited.",
+      "steps": [
+        "Open More actions in each state.",
+        "Inspect favourite action label and text colour."
+      ],
+      "expected": "Add to favourites / Remove from favourites matches state; normal menu text colour, not blue state indication.",
+      "readiness": "ready"
+    }
+  ],
+  "clarifications": [
+    "Exact Canopy role/token definitions and approved visual baseline needed for AC6.",
+    "Live QA selectors, test data and authenticated readiness landmark have not been observed.",
+    "This seeded design was prepared from Jira text, not generated by calling a model, not executed and not published."
+  ]
+}

@@ -1,0 +1,153 @@
+{
+  "schemaVersion": 1,
+  "issueKey": "PANV-63279",
+  "sourceRevision": "011bfbc97892f6a3f66ffaafb4d41ae4f39a99da92ef1d189cd3c33f3c3d6fff",
+  "title": "Frontend Feedback Experience: Open document feedback and existing active items",
+  "acceptanceCriteria": [
+    {
+      "id": "AC1",
+      "text": "AC 1 - Open feedback in document context**\n\nGiven I am reading a document\n\nWhen I view its title-bar feedback entry point\n\nThen I see its feedback icon and count with a count-aware tooltip.\n\nWhen I hover over the entry point\n\nThen the feedback preview opens, and it dismisses when the pointer leaves its shared interaction area or I press Escape.\n\nWhen I choose its Submit feedback action\n\nThen the feedback experience opens for that document without replacing it, and I can return to the same document position."
+    },
+    {
+      "id": "AC2",
+      "text": "AC 2 - Show active items**\n\nGiven the document has feedback I may read\n\nWhen its feedback view loads\n\nThen I see its document-scoped, submitter-safe **New**, **Under Review**, and **In Progress** items with their status and a way to open each item in **My Feedback**; Closed and archived items are absent.\n\nAnd I can access additional results through pagination.\n\n‌"
+    },
+    {
+      "id": "AC3",
+      "text": "AC 3 - Start a new item**\n\nGiven I am in the document feedback view\n\nWhen I select **Add New Feedback**\n\nThen the submission form opens with this document as its context.\n\nAnd the document’s **Submit feedback** action opens the form with that same context.\n\n‌"
+    },
+    {
+      "id": "AC4",
+      "text": "AC 4 - Empty, loading and error states**\n\nGiven document feedback is loading, has no active items, or fails to load\n\nWhen I open its feedback view\n\nThen I see a loading state while results are fetched, an empty message with an **Add New Feedback** action when the result is empty, or an error state with a retry action when loading fails.\n\n‌"
+    },
+    {
+      "id": "AC5",
+      "text": "AC 5 - Return to reading**\n\nGiven I have opened document feedback\n\nWhen I close or cancel that surface without submitting\n\nThen I return to the same document, section and reading position without creating an item.\n\n‌"
+    },
+    {
+      "id": "AC6",
+      "text": "AC6 - Typography, colours and layout**\n\nGiven I open the document-feedback entry point or active-feedback view\n\nWhen the interface is displayed\n\nThen:\n\n* The layout and placement of controls match **prototype v1.2**.\n* Typography, colours and component sizing follow the corresponding **Canopy M3 roles and tokens**.\n* The document title uses the verified **Upland title typography role**.\n* The feedback tooltip is visible without clipping or overlap at a **420px Viewer width**."
+    },
+    {
+      "id": "AC7",
+      "text": "AC7 - Submit feedback icon styling**\n\nGiven the Submit feedback button is displayed in the document title bar,  \nWhen I view the button,  \nThen:\n\n* It uses the Material Symbols Outlined `rate_review` icon.\n* The icon is **24px**, with **fill 0** and **weight 400**.\n* Its default colour uses Canopy’s **interactive-secondary token (**`#555F6D`**)**."
+    },
+    {
+      "id": "AC8",
+      "text": "AC8 - More actions menu styling**\n\nGiven I am viewing a document,  \nWhen I open the More actions menu,  \nThen:\n\n* Menu items display **text only, without icons**, following David’s **8 October correction**.\n* The earlier 24px menu-icon instruction no longer applies.\n* The favourite action reads **“Add to favourites”** when the document is not favourited and **“Remove from favourites”** when it is favourited.\n* The favourite action uses normal menu text colour; its wording indicates the state rather than blue text."
+    }
+  ],
+  "cases": [
+    {
+      "id": "ac1-acceptance",
+      "title": "PANV-63279: AC 1 - Open feedback in document context",
+      "acIds": ["AC1"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "Given I am reading a document",
+        "When I view its title-bar feedback entry point",
+        "When I hover over the entry point",
+        "When I choose its Submit feedback action",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 1 - Open feedback in document context**\n\nGiven I am reading a document\n\nWhen I view its title-bar feedback entry point\n\nThen I see its feedback icon and count with a count-aware tooltip.\n\nWhen I hover over the entry point\n\nThen the feedback preview opens, and it dismisses when the pointer leaves its shared interaction area or I press Escape.\n\nWhen I choose its Submit feedback action\n\nThen the feedback experience opens for that document without replacing it, and I can return to the same document position.",
+      "readiness": "manual"
+    },
+    {
+      "id": "ac2-acceptance",
+      "title": "PANV-63279: AC 2 - Show active items",
+      "acIds": ["AC2"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "Given the document has feedback I may read",
+        "When its feedback view loads",
+        "And I can access additional results through pagination.",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 2 - Show active items**\n\nGiven the document has feedback I may read\n\nWhen its feedback view loads\n\nThen I see its document-scoped, submitter-safe **New**, **Under Review**, and **In Progress** items with their status and a way to open each item in **My Feedback**; Closed and archived items are absent.\n\nAnd I can access additional results through pagination.\n\n‌",
+      "readiness": "manual"
+    },
+    {
+      "id": "ac3-acceptance",
+      "title": "PANV-63279: AC 3 - Start a new item",
+      "acIds": ["AC3"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "Given I am in the document feedback view",
+        "When I select **Add New Feedback**",
+        "And the document’s **Submit feedback** action opens the form with that same context.",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 3 - Start a new item**\n\nGiven I am in the document feedback view\n\nWhen I select **Add New Feedback**\n\nThen the submission form opens with this document as its context.\n\nAnd the document’s **Submit feedback** action opens the form with that same context.\n\n‌",
+      "readiness": "manual"
+    },
+    {
+      "id": "ac4-acceptance",
+      "title": "PANV-63279: AC 4 - Empty, loading and error states",
+      "acIds": ["AC4"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "Given document feedback is loading, has no active items, or fails to load",
+        "When I open its feedback view",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 4 - Empty, loading and error states**\n\nGiven document feedback is loading, has no active items, or fails to load\n\nWhen I open its feedback view\n\nThen I see a loading state while results are fetched, an empty message with an **Add New Feedback** action when the result is empty, or an error state with a retry action when loading fails.\n\n‌",
+      "readiness": "manual"
+    },
+    {
+      "id": "ac5-acceptance",
+      "title": "PANV-63279: AC 5 - Return to reading",
+      "acIds": ["AC5"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "Given I have opened document feedback",
+        "When I close or cancel that surface without submitting",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC 5 - Return to reading**\n\nGiven I have opened document feedback\n\nWhen I close or cancel that surface without submitting\n\nThen I return to the same document, section and reading position without creating an item.\n\n‌",
+      "readiness": "manual"
+    },
+    {
+      "id": "ac6-acceptance",
+      "title": "PANV-63279: AC6 - Typography, colours and layout",
+      "acIds": ["AC6"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "Given I open the document-feedback entry point or active-feedback view",
+        "When the interface is displayed",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC6 - Typography, colours and layout**\n\nGiven I open the document-feedback entry point or active-feedback view\n\nWhen the interface is displayed\n\nThen:\n\n* The layout and placement of controls match **prototype v1.2**.\n* Typography, colours and component sizing follow the corresponding **Canopy M3 roles and tokens**.\n* The document title uses the verified **Upland title typography role**.\n* The feedback tooltip is visible without clipping or overlap at a **420px Viewer width**.",
+      "readiness": "manual"
+    },
+    {
+      "id": "ac7-acceptance",
+      "title": "PANV-63279: AC7 - Submit feedback icon styling",
+      "acIds": ["AC7"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "Given the Submit feedback button is displayed in the document title bar,",
+        "When I view the button,",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC7 - Submit feedback icon styling**\n\nGiven the Submit feedback button is displayed in the document title bar,  \nWhen I view the button,  \nThen:\n\n* It uses the Material Symbols Outlined `rate_review` icon.\n* The icon is **24px**, with **fill 0** and **weight 400**.\n* Its default colour uses Canopy’s **interactive-secondary token (**`#555F6D`**)**.",
+      "readiness": "manual"
+    },
+    {
+      "id": "ac8-acceptance",
+      "title": "PANV-63279: AC8 - More actions menu styling",
+      "acIds": ["AC8"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline.",
+      "steps": [
+        "Given I am viewing a document,",
+        "When I open the More actions menu,",
+        "Verify all outcomes below against the current story; record evidence and cleanup."
+      ],
+      "expected": "AC8 - More actions menu styling**\n\nGiven I am viewing a document,  \nWhen I open the More actions menu,  \nThen:\n\n* Menu items display **text only, without icons**, following David’s **8 October correction**.\n* The earlier 24px menu-icon instruction no longer applies.\n* The favourite action reads **“Add to favourites”** when the document is not favourited and **“Remove from favourites”** when it is favourited.\n* The favourite action uses normal menu text colour; its wording indicates the state rather than blue text.",
+      "readiness": "manual"
+    }
+  ],
+  "clarifications": [
+    "Draft per criterion; QA must split independent scenarios, confirm fixtures/oracles and review semantic completeness. Not runnable bindings or verified coverage."
+  ]
+}
