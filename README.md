@@ -18,6 +18,14 @@ node scripts/gate.mjs
 
 Run both local projects together so the report gate reads both results. By default, JSON and JUnit are saved under `artifacts/` and HTML under `playwright-report/`. Use `PW_EXECUTABLE_PATH` to select an installed Chrome executable if bundled Chromium is unavailable.
 
+## Temporary QA quarantine
+
+Use [`config/native-quarantine.json`](config/native-quarantine.json) to temporarily skip a confirmed Viewer regression by its TestRail case ID. Add the Jira defect, QA owner, severity, approval date, review deadline, reason, and evidence link after QA review.
+
+Native Viewer specs use the shared [quarantine fixture](tests/fixtures/native-quarantine.ts). Give each test its case tag, for example `@C18022365`. A matching entry skips the test before the Viewer opens and records the reason in the Playwright report. Unlisted cases run normally. The strict gate still reports skips as coverage gaps.
+
+When a fix is deployed, remove the entry in a reviewed change and rerun the case on the fixed MX QA build. If the review deadline arrives first, review the quarantine and record a new deadline if needed. See the [Viewer quarantine record](docs/QA-QUARANTINE.md).
+
 ## Structure
 
 | Path                                                            | Responsibility                                                                   |
