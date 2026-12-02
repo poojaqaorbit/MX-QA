@@ -80,41 +80,9 @@ jobs:
           writeFileSync('.auth/viewer.json',JSON.stringify(state),{mode:0o600});
           JS
       - run: npx playwright install --with-deps chromium
-      - name: Check authenticated MX QA readiness
+      - name: Run aligned PANV-63279 live cases
         if: github.event_name == 'workflow_dispatch'
-        env:
-          MX_REPORT_DIR: artifacts/readiness
-        run: |
-          # The headless shell crashed when the Viewer opened Add New Feedback.
-          browser=$(node --input-type=module -e 'import { chromium } from "playwright"; console.log(chromium.executablePath())')
-          test -x "$browser"
-          export PW_EXECUTABLE_PATH="$browser"
-          echo "PW_EXECUTABLE_PATH=$browser" >> "$GITHUB_ENV"
-          npm run test:live -- tests/live/readiness.spec.ts --workers=1
-          node scripts/gate.mjs artifacts/readiness/playwright.json
-      - name: Run previously passed PANV-63279 cases
-        if: github.event_name == 'workflow_dispatch'
-        id: story
-        env:
-          MX_REPORT_DIR: artifacts/panv-63279
-        run: |
-          scope='@C180223(67|68|71)\b'
-          mkdir -p "$MX_REPORT_DIR"
-          npm run --silent test:live -- tests/live/panv-63279.spec.ts --grep "$scope" --list --reporter=json > "$MX_REPORT_DIR/selected-tests.json"
-          node --input-type=module <<'JS'
-          import {readFileSync} from 'node:fs';
-          const report = JSON.parse(readFileSync(`${process.env.MX_REPORT_DIR}/selected-tests.json`, 'utf8'));
-          const specs = report.suites.flatMap(({specs}) => specs);
-          const expected = ['C18022367', 'C18022368', 'C18022371'];
-          if (specs.length !== expected.length || expected.some(id => specs.filter(spec => spec.tags.includes(id)).length !== 1)) {
-            throw new Error(`Expected exactly one live test for each case: ${expected.join(', ')}`);
-          }
-          console.log(`Selected ${expected.join(', ')}`);
-          JS
-          npm run test:live -- tests/live/panv-63279.spec.ts --grep "$scope" --workers=1
-      - name: Require clean PANV-63279 result
-        if: always() && (steps.story.outcome == 'success' || steps.story.outcome == 'failure')
-        run: node scripts/gate.mjs artifacts/panv-63279/playwright.json
+        run: npm run test:aligned
       - name: Run scheduled pilot
         if: github.event_name == 'schedule'
         env:

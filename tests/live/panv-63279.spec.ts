@@ -42,6 +42,16 @@ const rateReviewOutlinePathHash =
   '772556e8d8a4139e9b339d6a5383b72c69861981c66fcc32b7a8404f05096555';
 const interactiveSecondary = 'rgb(85, 95, 109)'; // Canopy #555F6D
 
+const emptyActiveFeedback = { items: [], totalCount: 0, skip: 0, take: 20 };
+
+function isActiveFeedbackPreviewRead(url: URL) {
+  return (
+    url.origin === 'https://qa-dev.panviva.io' &&
+    url.pathname === '/api/v1/collaboration/feedback/active' &&
+    url.searchParams.get('take') === '20'
+  );
+}
+
 test(
   'C18022365 · PANV-63279 AC1 · open feedback and return to the document',
   { tag: '@C18022365' },
@@ -187,23 +197,15 @@ test(
     });
     let reads = 0;
     // Control only the preview's read in this Viewer page. The badge uses a separate read.
-    await viewer.route(
-      (url) =>
-        url.origin === 'https://qa-dev.panviva.io' &&
-        url.pathname === '/api/v1/collaboration/feedback/active' &&
-        url.searchParams.get('take') === '20',
-      async (route) => {
-        if (route.request().method() !== 'GET') return route.fallback();
-        if (++reads === 1) {
-          await pendingRead;
-          await route.fulfill({ status: 503 });
-          return;
-        }
-        await route.fulfill({
-          json: { items: [], totalCount: 0, skip: 0, take: 20 },
-        });
-      },
-    );
+    await viewer.route(isActiveFeedbackPreviewRead, async (route) => {
+      if (route.request().method() !== 'GET') return route.fallback();
+      if (++reads === 1) {
+        await pendingRead;
+        await route.fulfill({ status: 503 });
+        return;
+      }
+      await route.fulfill({ json: emptyActiveFeedback });
+    });
 
     try {
       await test.step('Show loading while the feedback read is pending', async () => {

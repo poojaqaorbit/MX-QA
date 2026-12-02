@@ -19,6 +19,7 @@
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "test:local": "playwright test --project=local",
     "test:live": "playwright test --project=live",
+    "test:aligned": "node --env-file-if-exists=.env src/live-selection.ts",
     "test:discovery": "playwright test --list",
     "epic:preview": "npm run agent -- epic-plan --snapshot requirements/epic-snapshot.json",
     "workflow": "npm run build && node --use-system-ca --env-file-if-exists=.env dist/src/orchestrate.js",

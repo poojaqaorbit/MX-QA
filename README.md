@@ -159,6 +159,16 @@ The manual run requires `MX_BUILD`, `MX_READY_TEST_ID`, and `MX_AUTH_STATE_JSON`
 
 Set `MX_AUTH_STATE_JSON` to the contents of the generated Playwright storage-state JSON file. Refresh the approved Viewer session with `npm run auth` if readiness redirects to sign-in.
 
+For the same three-case run locally, check out the CI commit, configure the approved Viewer session and build, and run:
+
+```powershell
+npx playwright install chromium
+npm run test:aligned -- --list
+npm run test:aligned
+```
+
+The manual workflow runs the same command and reads the same [case list](config/panv-63279-live.json). Both use full bundled Chromium and write readiness and story reports under `artifacts/panv-63279-*/`. The preview lists and validates the tags without opening MX QA.
+
 - `MX_BUILD`
 - `MX_READY_TEST_ID`
 - `MX_PLAN_PATH=config/c18022365.plan.json`
