@@ -157,6 +157,8 @@ The [GitHub Actions workflow](.github/workflows/qa.yml) runs both synthetic Play
 
 The manual run requires `MX_BUILD`, `MX_READY_TEST_ID`, and `MX_AUTH_STATE_JSON` in the `mx-qa` environment. The scheduled JSON pilot also uses the plan and Jira configuration below. TestRail result publishing and Jira defect creation use separate CLI commands.
 
+Set `MX_AUTH_STATE_JSON` to the contents of the generated Playwright storage-state JSON file. Refresh the approved Viewer session with `npm run auth` if readiness redirects to sign-in.
+
 - `MX_BUILD`
 - `MX_READY_TEST_ID`
 - `MX_PLAN_PATH=config/c18022365.plan.json`

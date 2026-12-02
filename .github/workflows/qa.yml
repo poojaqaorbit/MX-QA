@@ -67,8 +67,17 @@ jobs:
           for (const key of ['MX_AUTH_STATE_JSON','MX_BUILD','MX_READY_TEST_ID']) {
             if (!process.env[key]) throw new Error(`BLOCKED: missing ${key}`);
           }
+          let state;
+          try {
+            state = JSON.parse(process.env.MX_AUTH_STATE_JSON);
+          } catch {
+            throw new Error('BLOCKED: MX_AUTH_STATE_JSON must contain the contents of the Playwright storage-state JSON file.');
+          }
+          if (!Array.isArray(state?.cookies) || !Array.isArray(state?.origins)) {
+            throw new Error('BLOCKED: MX_AUTH_STATE_JSON must include Playwright cookies and origins arrays.');
+          }
           mkdirSync('.auth',{recursive:true,mode:0o700});
-          writeFileSync('.auth/viewer.json',process.env.MX_AUTH_STATE_JSON,{mode:0o600});
+          writeFileSync('.auth/viewer.json',JSON.stringify(state),{mode:0o600});
           JS
       - run: npx playwright install --with-deps chromium
       - name: Check authenticated MX QA readiness
