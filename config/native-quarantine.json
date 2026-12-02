@@ -1,0 +1,20 @@
+{
+  "C18022365": {
+    "defect": "PANV-63840",
+    "owner": "Pooja Thakur",
+    "severity": "Medium",
+    "reviewedOn": "2026-12-02",
+    "reviewBy": "2026-12-16",
+    "reason": "Active feedback fails to load and the badge and tooltip show no count.",
+    "evidence": "https://uplandsoftware.atlassian.net/secure/attachment/1054855/image-20261130-125506.png"
+  },
+  "C18022369": {
+    "defect": "PANV-63861",
+    "owner": "Pooja Thakur",
+    "severity": "Medium",
+    "reviewedOn": "2026-12-02",
+    "reviewBy": "2026-12-16",
+    "reason": "Dismissing feedback intermittently restores the wrong scroll position.",
+    "evidence": "https://uplandsoftware.atlassian.net/secure/attachment/1055264/PANV-63861-MX-QA-Close-feedback.webm"
+  }
+}

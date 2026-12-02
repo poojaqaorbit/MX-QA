@@ -1,4 +1,5 @@
-import { expect, test as base, type Locator } from '@playwright/test';
+import { expect, type Locator } from '@playwright/test';
+import { test as base } from '../fixtures/native-quarantine.js';
 import {
   documentTitle,
   openFeedbackDocument,
@@ -34,16 +35,9 @@ function readingPosition(section: Locator, scrollToSection = false) {
   }, scrollToSection);
 }
 
-test.skip(
+test(
   'C18022365 · PANV-63279 AC1 · open feedback and return to the document',
-  {
-    tag: '@C18022365',
-    annotation: {
-      type: 'quarantine',
-      description:
-        'Active feedback fails to load and the count is missing. https://uplandsoftware.atlassian.net/browse/PANV-63840',
-    },
-  },
+  { tag: '@C18022365' },
   async ({ feedbackDocument }) => {
     const { viewer, documentHeading, article, feedbackEntry, preview } =
       feedbackDocument;
@@ -133,16 +127,9 @@ test.skip(
   },
 );
 
-test.skip(
+test(
   'C18022369 · PANV-63279 AC5 · close or cancel feedback and return to reading without submitting',
-  {
-    tag: '@C18022369',
-    annotation: {
-      type: 'quarantine',
-      description:
-        'Dismissing feedback intermittently restores the wrong scroll position. https://uplandsoftware.atlassian.net/browse/PANV-63861',
-    },
-  },
+  { tag: '@C18022369' },
   async ({ feedbackDocument }) => {
     const { viewer, article } = feedbackDocument;
     const documentUrl = viewer.url();
