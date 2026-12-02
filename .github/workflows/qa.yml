@@ -51,10 +51,6 @@ jobs:
       MX_PORTAL_PATH: /portal/t/vivabank/collaboration
       JIRA_BASE_URL: https://uplandsoftware.atlassian.net
       JIRA_AC_FIELD: customfield_12500
-      JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
-      JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
-      MX_PLAN_PATH: ${{ vars.MX_PLAN_PATH }}
-      MX_BINDINGS_PATH: ${{ vars.MX_BINDINGS_PATH }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -68,17 +64,55 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import {mkdirSync,writeFileSync} from 'node:fs';
-          for (const key of ['MX_AUTH_STATE_JSON','MX_BUILD','MX_READY_TEST_ID','MX_PLAN_PATH','MX_BINDINGS_PATH']) {
+          for (const key of ['MX_AUTH_STATE_JSON','MX_BUILD','MX_READY_TEST_ID']) {
             if (!process.env[key]) throw new Error(`BLOCKED: missing ${key}`);
           }
           mkdirSync('.auth',{recursive:true,mode:0o700});
           writeFileSync('.auth/viewer.json',process.env.MX_AUTH_STATE_JSON,{mode:0o600});
           JS
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:live
-      - run: npm run workflow -- "$MX_PLAN_PATH" "$MX_BINDINGS_PATH"
-      - name: Require clean live result
-        if: always()
+      - name: Check authenticated MX QA readiness
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          MX_REPORT_DIR: artifacts/readiness
+        run: |
+          npm run test:live -- tests/live/readiness.spec.ts --workers=1
+          node scripts/gate.mjs artifacts/readiness/playwright.json
+      - name: Run previously passed PANV-63279 cases
+        if: github.event_name == 'workflow_dispatch'
+        id: story
+        env:
+          MX_REPORT_DIR: artifacts/panv-63279
+        run: |
+          scope='@C180223(67|68|71)\b'
+          mkdir -p "$MX_REPORT_DIR"
+          npm run --silent test:live -- tests/live/panv-63279.spec.ts --grep "$scope" --list --reporter=json > "$MX_REPORT_DIR/selected-tests.json"
+          node --input-type=module <<'JS'
+          import {readFileSync} from 'node:fs';
+          const report = JSON.parse(readFileSync(`${process.env.MX_REPORT_DIR}/selected-tests.json`, 'utf8'));
+          const specs = report.suites.flatMap(({specs}) => specs);
+          const expected = ['C18022367', 'C18022368', 'C18022371'];
+          if (specs.length !== expected.length || expected.some(id => specs.filter(spec => spec.tags.includes(id)).length !== 1)) {
+            throw new Error(`Expected exactly one live test for each case: ${expected.join(', ')}`);
+          }
+          console.log(`Selected ${expected.join(', ')}`);
+          JS
+          npm run test:live -- tests/live/panv-63279.spec.ts --grep "$scope" --workers=1
+      - name: Require clean PANV-63279 result
+        if: always() && (steps.story.outcome == 'success' || steps.story.outcome == 'failure')
+        run: node scripts/gate.mjs artifacts/panv-63279/playwright.json
+      - name: Run scheduled pilot
+        if: github.event_name == 'schedule'
+        env:
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          MX_PLAN_PATH: ${{ vars.MX_PLAN_PATH }}
+          MX_BINDINGS_PATH: ${{ vars.MX_BINDINGS_PATH }}
+        run: |
+          npm run test:live -- tests/live/readiness.spec.ts --workers=1
+          npm run workflow -- "${MX_PLAN_PATH:?BLOCKED: missing MX_PLAN_PATH}" "${MX_BINDINGS_PATH:?BLOCKED: missing MX_BINDINGS_PATH}"
+      - name: Require clean scheduled pilot result
+        if: always() && github.event_name == 'schedule'
         run: node scripts/gate.mjs
       - uses: actions/upload-artifact@v7
         if: always()

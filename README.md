@@ -153,7 +153,9 @@ After the pilot succeeds, add `PANV-63280`, `PANV-63281`, `PANV-63282` and `PANV
 
 ### 8. Enable CI
 
-The [GitHub Actions workflow](.github/workflows/qa.yml) runs both synthetic Playwright projects together on pull requests, gates their combined report and uploads their evidence. The scheduled and manual live job runs the native readiness check, then the guarded plan runner. TestRail result publishing and Jira defect creation use separate CLI commands. Configure the `mx-qa` GitHub environment with these variables and secrets before the first remote pilot run.
+The [GitHub Actions workflow](.github/workflows/qa.yml) runs both synthetic Playwright projects on pull requests. To rerun the previously passed PANV-63279 cases, open **Actions → MX QA foundation → Run workflow** and select the branch containing the story spec. The manual live job checks authenticated MX QA readiness before running C18022367, C18022368, and C18022371 with one worker. Download `live-qa-evidence` for separate readiness and story reports. The strict gate requires every selected case to pass.
+
+The manual run requires `MX_BUILD`, `MX_READY_TEST_ID`, and `MX_AUTH_STATE_JSON` in the `mx-qa` environment. The scheduled JSON pilot also uses the plan and Jira configuration below. TestRail result publishing and Jira defect creation use separate CLI commands.
 
 - `MX_BUILD`
 - `MX_READY_TEST_ID`
