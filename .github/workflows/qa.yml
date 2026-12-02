@@ -85,6 +85,11 @@ jobs:
         env:
           MX_REPORT_DIR: artifacts/readiness
         run: |
+          # The headless shell crashed when the Viewer opened Add New Feedback.
+          browser=$(node --input-type=module -e 'import { chromium } from "playwright"; console.log(chromium.executablePath())')
+          test -x "$browser"
+          export PW_EXECUTABLE_PATH="$browser"
+          echo "PW_EXECUTABLE_PATH=$browser" >> "$GITHUB_ENV"
           npm run test:live -- tests/live/readiness.spec.ts --workers=1
           node scripts/gate.mjs artifacts/readiness/playwright.json
       - name: Run previously passed PANV-63279 cases
