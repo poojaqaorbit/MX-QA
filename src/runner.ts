@@ -14,6 +14,10 @@ import type {
 } from './types.js';
 import { mkdir } from 'node:fs/promises';
 import { hash, validatePlan, requireValue, saveJSON } from './core.js';
+import {
+  dependencyBlockReason,
+  loadNativeDependencies,
+} from './native-dependencies.js';
 
 const assertions = new Set([
   'visible',
@@ -256,6 +260,7 @@ export async function runPlan(
   const base = requireValue(env.MX_BASE_URL, 'MX_BASE_URL');
   if (base !== 'https://qa-dev.panviva.io')
     throw new Error('This pilot is limited to the supplied MX QA origin');
+  const dependenciesFor = loadNativeDependencies(build);
   const runId =
     new Date().toISOString().replace(/[:.]/g, '-') +
     '-' +
@@ -267,6 +272,8 @@ export async function runPlan(
   try {
     for (const c of plan.cases) {
       const b = bindings.cases?.[c.id];
+      const dependencies = dependenciesFor(plan.issueKey, c, plan.dependencies);
+      const dependencyBlock = dependencyBlockReason(dependencies);
       const result: TestResult = {
         status: 'blocked',
         issueKey: plan.issueKey,
@@ -280,7 +287,12 @@ export async function runPlan(
         sourceCurrent: false,
         attempts: [],
         evidence: [],
+        ...(dependencies.length ? { dependencies } : {}),
       };
+      if (dependencyBlock) {
+        results.push({ ...result, observed: dependencyBlock });
+        continue;
+      }
       if (b?.knownDefect) {
         results.push({
           ...result,

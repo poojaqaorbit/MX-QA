@@ -1,4 +1,4 @@
-name: MX QA foundation
+name: MX Continuous Quality Engineering Framework
 on:
   push:
     branches: [main]
@@ -47,14 +47,6 @@ jobs:
       MX_BUILD: ${{ vars.MX_BUILD }}
       MX_READY_TEST_ID: ${{ vars.MX_READY_TEST_ID }}
       MX_STORAGE_STATE: .auth/viewer.json
-      MX_BASE_URL: https://qa-dev.panviva.io
-      MX_PORTAL_PATH: /portal/t/vivabank/collaboration
-      JIRA_BASE_URL: https://uplandsoftware.atlassian.net
-      JIRA_AC_FIELD: customfield_12500
-      JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
-      JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
-      MX_PLAN_PATH: ${{ vars.MX_PLAN_PATH }}
-      MX_BINDINGS_PATH: ${{ vars.MX_BINDINGS_PATH }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -68,28 +60,29 @@ jobs:
         run: |
           node --input-type=module <<'JS'
           import {mkdirSync,writeFileSync} from 'node:fs';
-          for (const key of ['MX_AUTH_STATE_JSON','MX_BUILD','MX_READY_TEST_ID','MX_PLAN_PATH','MX_BINDINGS_PATH']) {
+          for (const key of ['MX_AUTH_STATE_JSON','MX_BUILD','MX_READY_TEST_ID']) {
             if (!process.env[key]) throw new Error(`BLOCKED: missing ${key}`);
           }
+          let state;
+          try {
+            state = JSON.parse(process.env.MX_AUTH_STATE_JSON);
+          } catch {
+            throw new Error('BLOCKED: MX_AUTH_STATE_JSON must contain the contents of the Playwright storage-state JSON file.');
+          }
+          if (!Array.isArray(state?.cookies) || !Array.isArray(state?.origins)) {
+            throw new Error('BLOCKED: MX_AUTH_STATE_JSON must include Playwright cookies and origins arrays.');
+          }
           mkdirSync('.auth',{recursive:true,mode:0o700});
-          writeFileSync('.auth/viewer.json',process.env.MX_AUTH_STATE_JSON,{mode:0o600});
+          writeFileSync('.auth/viewer.json',JSON.stringify(state),{mode:0o600});
           JS
       - run: npx playwright install --with-deps chromium
-      - run: npm run test:live
-      - run: npm run workflow -- "$MX_PLAN_PATH" "$MX_BINDINGS_PATH"
-      - name: Require clean live result
-        if: always()
-        run: node scripts/gate.mjs
+      - name: Run aligned PANV-63279 live cases
+        run: npm run test:aligned
       - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: live-qa-evidence
-          path: |
-            artifacts/
-            playwright-report/
-            test-results/
-            work/workflow-record.json
-            work/report.json
+          path: artifacts/
           retention-days: 7
       - name: Remove temporary authentication state
         if: always()

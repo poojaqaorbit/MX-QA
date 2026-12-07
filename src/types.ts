@@ -1,4 +1,8 @@
 import type { BrowserType, Page, expect } from '@playwright/test';
+import type {
+  NativeDependency,
+  PlanDependency,
+} from './native-dependencies.js';
 export type Env = Record<string, string | undefined>;
 export type Fetcher = (url: URL, options?: RequestInit) => Promise<Response>;
 export interface Criterion {
@@ -22,6 +26,7 @@ export interface Plan {
   title?: string;
   acceptanceCriteria: Criterion[];
   cases: TestCase[];
+  dependencies?: PlanDependency[];
   clarifications?: string[];
 }
 export interface Source {
@@ -95,6 +100,7 @@ export interface TestResult {
   observed?: string;
   classification?: 'product-mismatch' | 'needs-triage';
   defectKey?: string;
+  dependencies?: NativeDependency[];
 }
 export interface Report {
   schemaVersion?: 1;

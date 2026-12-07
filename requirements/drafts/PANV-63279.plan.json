@@ -145,9 +145,223 @@
       ],
       "expected": "AC8 - More actions menu styling**\n\nGiven I am viewing a document,  \nWhen I open the More actions menu,  \nThen:\n\n* Menu items display **text only, without icons**, following David’s **8 October correction**.\n* The earlier 24px menu-icon instruction no longer applies.\n* The favourite action reads **“Add to favourites”** when the document is not favourited and **“Remove from favourites”** when it is favourited.\n* The favourite action uses normal menu text colour; its wording indicates the state rather than blue text.",
       "readiness": "manual"
+    },
+    {
+      "id": "ac1-acceptance-negative",
+      "title": "PANV-63279: AC1 - Negative: unavailable document context",
+      "acIds": ["AC1"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The document context cannot be loaded.",
+      "steps": ["Select the document feedback entry point."],
+      "expected": "The feedback surface is not opened with stale or cross-document data; an accessible error or retry state is shown and no feedback record is created.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac1-acceptance-edge",
+      "title": "PANV-63279: AC1 - Edge: narrow viewport and Escape dismissal",
+      "acIds": ["AC1"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The Viewer is 420px wide and the feedback preview is open.",
+      "steps": ["Move focus through the entry point and press Escape."],
+      "expected": "The tooltip and preview remain unclipped, Escape dismisses the preview, and focus returns to the initiating control.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac2-acceptance-negative",
+      "title": "PANV-63279: AC2 - Negative: unauthorized active items",
+      "acIds": ["AC2"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The document has feedback items the Viewer user cannot read.",
+      "steps": ["The active-feedback view loads."],
+      "expected": "Unauthorized or manager-only fields and items are not displayed, and the response does not leak them.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac2-acceptance-edge",
+      "title": "PANV-63279: AC2 - Edge: pagination boundary",
+      "acIds": ["AC2"],
+      "preconditions": "An approved fixture with the configured page size, one document at exactly one page of readable active items, and another document one item over that boundary. Seed Closed and archived records separately.",
+      "steps": [
+        "Open the exact-boundary document and check that there is no next page.",
+        "Open the one-over-boundary document and verify the first page against the fixture.",
+        "Navigate to the second page, check that it has no further page, then return to the first page."
+      ],
+      "expected": "Exactly one additional readable item appears on the second and final page. Each item appears once, returning restores the first page, and Closed and archived items are absent throughout.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac3-acceptance-negative",
+      "title": "PANV-63279: AC3 - Negative: Add New without valid context",
+      "acIds": ["AC3"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The document context is missing or no longer authorized.",
+      "steps": ["Select Add New Feedback."],
+      "expected": "The form does not open with an empty or foreign document context and the user receives actionable guidance.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac3-acceptance-edge",
+      "title": "PANV-63279: AC3 - Edge: repeated entry actions",
+      "acIds": ["AC3"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The document feedback view is open.",
+      "steps": [
+        "Activate Add New Feedback and the title-bar Submit feedback action repeatedly."
+      ],
+      "expected": "Only one form is opened with the same document context and no duplicate feedback item is created.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac4-acceptance-negative",
+      "title": "PANV-63279: AC4 - Negative: feedback read failure",
+      "acIds": ["AC4"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The active-feedback request fails.",
+      "steps": ["Open the document feedback view."],
+      "expected": "An accessible error state with retry is shown, stale data is not presented as current, and retry does not create an item.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac4-acceptance-edge",
+      "title": "PANV-63279: AC4 - Edge: empty result",
+      "acIds": ["AC4"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The active-feedback request succeeds with zero readable items.",
+      "steps": ["The feedback view finishes loading."],
+      "expected": "The empty message and Add New Feedback action are shown without a misleading loading indicator or pagination control.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac5-acceptance-negative",
+      "title": "PANV-63279: AC5 - Negative: cancel must not submit",
+      "acIds": ["AC5"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The Viewer opened document feedback and changed no submission fields.",
+      "steps": ["Close or cancel the surface."],
+      "expected": "No create or submit request is sent and the document feedback count is unchanged.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac5-acceptance-edge",
+      "title": "PANV-63279: AC5 - Edge: restore deep reading position",
+      "acIds": ["AC5"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The Viewer opened feedback from a nonzero section and scroll position.",
+      "steps": ["Close the surface after navigating within it."],
+      "expected": "The same document, section, scroll position, and focus target are restored.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac6-acceptance-negative",
+      "title": "PANV-63279: AC6 - Negative: clipped or incorrect styling",
+      "acIds": ["AC6"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The feedback entry point is rendered at the supported narrow width.",
+      "steps": ["The tooltip and feedback view are displayed."],
+      "expected": "Controls do not overlap or clip and a visible deviation from the approved prototype or token is reported rather than accepted.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac6-acceptance-edge",
+      "title": "PANV-63279: AC6 - Edge: responsive layout boundary",
+      "acIds": ["AC6"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The viewport is exactly 420px wide and then one pixel narrower.",
+      "steps": ["Open the entry point and active-feedback view."],
+      "expected": "The supported boundary remains usable and the unsupported width is handled without horizontal overflow or inaccessible controls.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac7-acceptance-negative",
+      "title": "PANV-63279: AC7 - Negative: wrong icon presentation",
+      "acIds": ["AC7"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The Submit feedback title-bar button is rendered.",
+      "steps": ["Its icon or computed style is inspected."],
+      "expected": "A filled, wrong-size, wrong-weight, or wrong-colour icon fails the assertion with evidence of the mismatch.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac7-acceptance-edge",
+      "title": "PANV-63279: AC7 - Edge: icon-only accessibility",
+      "acIds": ["AC7"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The title-bar button is displayed without visible text.",
+      "steps": ["Navigate to it by keyboard or assistive technology."],
+      "expected": "The button has an accessible name, a visible focus state, and the 24px outlined rate_review icon remains usable.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac8-acceptance-negative",
+      "title": "PANV-63279: AC8 - Negative: obsolete menu icon or wording",
+      "acIds": ["AC8"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The More actions menu is open for an unfavourited document.",
+      "steps": ["Its menu items are inspected."],
+      "expected": "Items do not show obsolete icons, the favourite action says Add to favourites, and normal menu text colour is used.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac8-acceptance-edge",
+      "title": "PANV-63279: AC8 - Edge: favourite state transition",
+      "acIds": ["AC8"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The document is already favourited.",
+      "steps": [
+        "Open the More actions menu and record the favourite action.",
+        "Toggle it and reopen the menu in the opposite state, then restore the fixture state."
+      ],
+      "expected": "The favourited document offers Remove from favourites. After removal, reopening the menu offers Add to favourites. Adding it again restores Remove from favourites. Only one favourite action appears in each state.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac4-loading",
+      "title": "PANV-63279: AC4 - Show loading while the feedback read is pending",
+      "acIds": ["AC4"],
+      "preconditions": "An approved fixture with a controllable pending feedback read.",
+      "steps": [
+        "Open the document feedback view while the read is pending.",
+        "Observe the loading state before resolving the read.",
+        "Resolve the read and observe the settled state."
+      ],
+      "expected": "Loading is visible while the read is pending and clears when the settled result appears.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac4-retry",
+      "title": "PANV-63279: AC4 - Offer retry after the feedback read fails",
+      "acIds": ["AC4"],
+      "preconditions": "An approved fixture with a controllable failing feedback read.",
+      "steps": [
+        "Open the document feedback view and wait for the read to fail.",
+        "Verify the error and Retry action.",
+        "Make the read available and activate Retry."
+      ],
+      "expected": "An error state offers Retry. Retry attempts the read again and the recovered result replaces the error.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac6-420px",
+      "title": "PANV-63279: AC6 - Keep the feedback tooltip usable at 420px",
+      "acIds": ["AC6"],
+      "preconditions": "Approved Viewer fixture and prototype v1.2.",
+      "steps": [
+        "Set the Viewer width to 420px.",
+        "Open the title-bar feedback tooltip.",
+        "Inspect its visible bounds relative to the Viewer and nearby controls."
+      ],
+      "expected": "The entire tooltip is visible with no clipping or overlap.",
+      "readiness": "manual",
+      "reviewed": false
     }
   ],
   "clarifications": [
-    "Draft per criterion; QA must split independent scenarios, confirm fixtures/oracles and review semantic completeness. Not runnable bindings or verified coverage."
+    "These cases are draft designs. Verify fixtures, expected results, and cleanup before review or live execution.",
+    "Confirm an approved document with readable and unreadable active items, a deterministic page boundary, and a supported fixture for delayed, empty, and failed reads.",
+    "Use prototype v1.2 and the approved Canopy M3 token references. Confirm the behavior below 420px and focus restoration before treating either as a release assertion.",
+    "C18022365 is the separate live AC1 pilot. The recorded count and tooltip failure is tracked in PANV-63840."
   ]
 }

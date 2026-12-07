@@ -1,0 +1,22 @@
+{
+  "spec": "tests/live/panv-63279.spec.ts",
+  "story": "PANV-63279",
+  "sourceRevision": "4e4e4d0b651828474c42a31c49c86a69d2acf47802824dd8dd2acd7fcafa0bd2",
+  "cases": [
+    {
+      "testRailCase": "C18022367",
+      "caseId": "ac3-acceptance",
+      "acIds": ["AC3"]
+    },
+    {
+      "testRailCase": "C18022368",
+      "caseId": "ac4-acceptance",
+      "acIds": ["AC4"]
+    },
+    {
+      "testRailCase": "C18022371",
+      "caseId": "ac7-acceptance",
+      "acIds": ["AC7"]
+    }
+  ]
+}

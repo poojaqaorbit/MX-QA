@@ -10,7 +10,7 @@ export function affected(files: string[]) {
   );
   const selected =
     framework || files.some((f) => !f.startsWith('docs/') && !f.endsWith('.md'))
-      ? ['tests/local', 'tests/live']
+      ? ['tests/api', 'tests/local', 'tests/live']
       : baseline;
   return {
     baseline,
@@ -26,12 +26,16 @@ if (
   resolve(process.argv[1]) === fileURLToPath(import.meta.url)
 ) {
   const base = process.argv[2];
+  const list = (...args: string[]) =>
+    execFileSync('git', args, { encoding: 'utf8' }).split('\0').filter(Boolean);
   const files = base
-    ? execFileSync('git', ['diff', '--name-only', `${base}...HEAD`], {
-        encoding: 'utf8',
-      })
-        .trim()
-        .split('\n')
+    ? [
+        ...new Set([
+          ...list('diff', '--name-only', '-z', `${base}...HEAD`),
+          ...list('diff', '--name-only', '-z', 'HEAD'),
+          ...list('ls-files', '--others', '--exclude-standard', '-z'),
+        ]),
+      ]
     : ['src/unknown.ts'];
   console.log(JSON.stringify(affected(files), null, 2));
 }

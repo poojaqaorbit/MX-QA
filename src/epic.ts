@@ -1,4 +1,6 @@
 import type { Source, Plan, Env } from './types.js';
+import { mkdir, mkdtemp } from 'node:fs/promises';
+import { dirname, join } from 'node:path';
 import {
   hash,
   validatePlan,
@@ -78,6 +80,48 @@ export function draftSource(source: Source): Plan {
     })),
     clarifications: [
       'Draft per criterion; QA must split independent scenarios, confirm fixtures/oracles and review semantic completeness. Not runnable bindings or verified coverage.',
+    ],
+  });
+}
+
+export function mergeSupplementalCases(plan: Plan, draft: Plan): Plan {
+  validatePlan(plan);
+  validatePlan(draft);
+  const normalize = (text: string) =>
+    text
+      .replace(/\*\*|\u200c/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+  const current = new Map(
+    plan.acceptanceCriteria.map(({ id, text }) => [id, normalize(text)]),
+  );
+  if (
+    draft.issueKey !== plan.issueKey ||
+    draft.acceptanceCriteria.length !== current.size ||
+    draft.acceptanceCriteria.some(
+      ({ id, text }) => current.get(id) !== normalize(text),
+    )
+  ) {
+    throw new Error(
+      `${plan.issueKey}: reconcile the supplemental cases with the current acceptance criteria before merging.`,
+    );
+  }
+  const existingIds = new Set(plan.cases.map(({ id }) => id));
+  const additions = draft.cases.filter(
+    ({ id }) => !id.endsWith('-acceptance') && !existingIds.has(id),
+  );
+  return validatePlan({
+    ...plan,
+    cases: [
+      ...plan.cases,
+      ...additions.map((item) => ({ ...item, reviewed: false })),
+    ],
+    dependencies: plan.dependencies ?? draft.dependencies,
+    clarifications: [
+      ...new Set([
+        ...(plan.clarifications ?? []),
+        ...(draft.clarifications ?? []),
+      ]),
     ],
   });
 }
@@ -184,6 +228,30 @@ export async function writeEpic(epic: EpicPlan, dir = 'work/epic') {
     stories: epic.plans.length,
     cases: epic.plans.reduce((n, p) => n + p.cases.length, 0),
     excluded: epic.excluded,
+  };
+}
+
+export async function writeEpicPreview(epic: EpicPlan, directory?: string) {
+  let output: string;
+  if (directory) {
+    await mkdir(dirname(directory), { recursive: true });
+    try {
+      await mkdir(directory);
+    } catch (error) {
+      if ((error as NodeJS.ErrnoException).code === 'EEXIST')
+        throw new Error(
+          `Epic draft directory already exists: ${directory}. Choose a new directory and reconcile changes before replacing any reviewed plan.`,
+        );
+      throw error;
+    }
+    output = directory;
+  } else {
+    await mkdir('work', { recursive: true });
+    output = await mkdtemp(join('work', 'epic-preview-'));
+  }
+  return {
+    ...(await writeEpic(epic, output)),
+    plan: join(output, 'epic.json'),
   };
 }
 export async function publishEpic(

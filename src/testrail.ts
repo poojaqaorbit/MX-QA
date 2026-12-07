@@ -11,7 +11,7 @@ import type {
 } from './types.js';
 import type { Journal } from './core.js';
 import { HttpClient, basic } from './http.js';
-import { requireValue, positiveId, fingerprint, hash } from './core.js';
+import { requireValue, positiveId, fingerprint, hash, plain } from './core.js';
 export class TestRail {
   env: Env;
   http: HttpClient;
@@ -84,12 +84,15 @@ export class TestRail {
     if (!meta.sections.some((s) => s.id === parentId))
       throw new Error('Invalid parent section');
     const marker = `mx-agent-section:${name}`;
-    const found = meta.sections.filter(
-      (s) => s.parent_id === parentId && s.description === marker,
-    );
+    const siblings = meta.sections.filter((s) => s.parent_id === parentId);
+    const found = siblings.filter((s) => plain(s.description) === marker);
     if (found.length > 1)
       throw new Error('Duplicate managed sections; reconcile');
     if (found[0]) return found[0];
+    if (siblings.some((s) => s.name === name))
+      throw new Error(
+        `TestRail section ${name} exists under parent ${parentId} without a matching ownership marker; reconcile before publishing`,
+      );
     return journal.mutation(
       `section:${meta.suite.id}:${parentId}:${name}`,
       () =>

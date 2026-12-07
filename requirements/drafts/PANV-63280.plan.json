@@ -73,9 +73,122 @@
       ],
       "expected": "AC 4 — Scenario: Return without losing place**\n\nGiven I opened the form from a document\n\nWhen I cancel and return\n\nThen no feedback is submitted and I return to my previous document position.",
       "readiness": "manual"
+    },
+    {
+      "id": "ac1-acceptance-negative",
+      "title": "PANV-63280: AC1 - Negative: editable source metadata",
+      "acIds": ["AC1"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The document feedback form is open.",
+      "steps": ["Inspect or attempt to edit the document context."],
+      "expected": "Document identity is read-only, no editable source fields are offered, and tampered values are not accepted.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac1-acceptance-edge",
+      "title": "PANV-63280: AC1 - Edge: long document name",
+      "acIds": ["AC1"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The source document has a long name and version label.",
+      "steps": ["The form is displayed at the supported width."],
+      "expected": "The read-only context remains legible, accessible, and does not overlap the form controls.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac2-acceptance-negative",
+      "title": "PANV-63280: AC2 - Negative: client-supplied identity",
+      "acIds": ["AC2"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The Viewer submits a document feedback item.",
+      "steps": [
+        "A request attempts to supply a forged document name, version, or submitter identity."
+      ],
+      "expected": "The server ignores or rejects those values and records only authenticated system-derived metadata.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac2-acceptance-edge",
+      "title": "PANV-63280: AC2 - Edge: submission-time version change",
+      "acIds": ["AC2"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The document version changes after the form opens but before submission.",
+      "steps": ["The item is created."],
+      "expected": "The persisted snapshot follows the agreed submission-time contract and does not silently mix values from two versions.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac3-acceptance-negative",
+      "title": "PANV-63280: AC3 - Negative: context leakage between documents",
+      "acIds": ["AC3"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The Viewer opened the form from document A.",
+      "steps": ["Switch to document B and reopen feedback."],
+      "expected": "Document A identity, version, section, and reading context are not shown or submitted for document B.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac3-acceptance-edge",
+      "title": "PANV-63280: AC3 - Edge: rapid document switching",
+      "acIds": ["AC3"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. Two authorized documents are opened in quick succession.",
+      "steps": ["The second document form finishes loading."],
+      "expected": "Only the latest document context is displayed and no late response from the first document overwrites it.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac4-acceptance-negative",
+      "title": "PANV-63280: AC4 - Negative: cancel creates feedback",
+      "acIds": ["AC4"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The form was opened from a document.",
+      "steps": ["Cancel or close it."],
+      "expected": "No feedback create request is sent, no item is persisted, and the feedback count does not change.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac4-acceptance-edge",
+      "title": "PANV-63280: AC4 - Edge: restore section and scroll position",
+      "acIds": ["AC4"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The form was opened from a deep section at a nonzero scroll position.",
+      "steps": ["Cancel after a delayed load."],
+      "expected": "The original document, section, focus, and reading position are restored exactly once.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac2-persisted-metadata",
+      "title": "PANV-63280: AC2 - Verify persisted source metadata",
+      "acIds": ["AC2"],
+      "preconditions": "An approved synthetic document and Viewer with recorded fixture identity and a supported readback and cleanup path.",
+      "steps": [
+        "Record the fixture document ID, name, current version and synthetic submitter identity.",
+        "Open and submit feedback with a unique run marker.",
+        "Read back the owned item and compare all four values with the fixture.",
+        "Remove only the owned item and verify cleanup."
+      ],
+      "expected": "The owned item records the expected document ID, name, current version and submitter identity from the fixture. The Viewer form offers no editable source fields.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac3-second-document",
+      "title": "PANV-63280: AC3 - Verify the second document context in the form and saved item",
+      "acIds": ["AC3"],
+      "preconditions": "Two approved synthetic documents with distinct IDs and an approved readback and cleanup path.",
+      "steps": [
+        "Open feedback from the first document and leave without submitting.",
+        "Open feedback from the second document and compare the form context.",
+        "Submit with a unique run marker and read back the owned item.",
+        "Remove only the owned item and verify cleanup."
+      ],
+      "expected": "The form and the owned item identify the second document. The first document identity does not carry over.",
+      "readiness": "manual",
+      "reviewed": false
     }
   ],
   "clarifications": [
-    "Draft per criterion; QA must split independent scenarios, confirm fixtures/oracles and review semantic completeness. Not runnable bindings or verified coverage."
+    "These cases are draft designs. Verify fixtures, expected results, and cleanup before review or live execution.",
+    "Confirm a supported readback and cleanup path for the document ID, name, version, and submitter identity. Confirm which version is persisted if it changes while the form is open."
   ]
 }

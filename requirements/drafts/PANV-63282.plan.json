@@ -92,9 +92,160 @@
       ],
       "expected": "AC 5 - Keep target and reading place**\n\nGiven I submit or cancel selected-passage feedback\n\nWhen I return to the document or open the saved feedback later\n\nThen my prior reading place is retained on cancel, focus returns to the control that opened the form, and the saved item includes its selected text and a link to the relevant section.",
       "readiness": "manual"
+    },
+    {
+      "id": "ac1-acceptance-negative",
+      "title": "PANV-63282: AC1 - Negative: invalid or empty selection",
+      "acIds": ["AC1"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. No valid text is selected or the selection contains unsupported content.",
+      "steps": ["Attempt to start feedback on the selection."],
+      "expected": "The action is not offered or is disabled and no feedback form or record is created.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac1-acceptance-edge",
+      "title": "PANV-63282: AC1 - Edge: keyboard activation",
+      "acIds": ["AC1"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. A valid selection and the Feedback on selection action is visible.",
+      "steps": ["Focus and activate it with the keyboard."],
+      "expected": "The same selection context opens without requiring a mouse-only interaction.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac2-acceptance-negative",
+      "title": "PANV-63282: AC2 - Negative: selected text cannot be trusted",
+      "acIds": ["AC2"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The selected passage is changed before the form opens.",
+      "steps": ["The form renders."],
+      "expected": "It does not display a different or unbounded passage and rejects stale selection data with clear guidance.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac2-acceptance-edge",
+      "title": "PANV-63282: AC2 - Edge: exactly three rendered lines",
+      "acIds": ["AC2"],
+      "preconditions": "An approved synthetic document, fixed Viewer width and font, and a known passage that renders at exactly three lines.",
+      "steps": [
+        "Select the approved passage and open feedback from the selection action.",
+        "Compare the displayed passage and read-only context with the fixture and check for a Show more control."
+      ],
+      "expected": "The three-line passage remains fully visible without a Show more control. The captured text and read-only context are preserved.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac3-acceptance-negative",
+      "title": "PANV-63282: AC3 - Negative: preview mutates captured text",
+      "acIds": ["AC3"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. A long selected passage is collapsed.",
+      "steps": ["Use Show more and Show less."],
+      "expected": "The full captured text remains unchanged and neither control edits, truncates, or reloads it incorrectly.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac3-acceptance-edge",
+      "title": "PANV-63282: AC3 - Edge: very long passage",
+      "acIds": ["AC3"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The selected passage is substantially longer than three rendered lines.",
+      "steps": ["Expand and collapse the preview repeatedly."],
+      "expected": "The control remains responsive, preserves the exact text, and does not cause layout overflow.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac4-acceptance-negative",
+      "title": "PANV-63282: AC4 - Negative: cross-target selection offered",
+      "acIds": ["AC4"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The selection crosses a section or task boundary.",
+      "steps": ["Attempt to start feedback."],
+      "expected": "The Feedback on selection action is not offered and accessible guidance explains the supported selection boundary.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac4-acceptance-edge",
+      "title": "PANV-63282: AC4 - Edge: boundary-adjacent selection",
+      "acIds": ["AC4"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The selection ends exactly at a supported section or task boundary.",
+      "steps": ["Start feedback."],
+      "expected": "The system deterministically accepts a valid single-target selection or gives the boundary guidance without creating ambiguous context.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac5-acceptance-negative",
+      "title": "PANV-63282: AC5 - Negative: cancel submits selected passage",
+      "acIds": ["AC5"],
+      "preconditions": "An approved synthetic passage at a nonzero reading position and a supported readback for user-owned feedback.",
+      "steps": [
+        "Record the current reading position and user-owned feedback baseline.",
+        "Start feedback from the selected passage and cancel without submitting.",
+        "Verify the current reading position and focus. Compare owned feedback with the baseline and check that no submission request was sent."
+      ],
+      "expected": "No feedback submission request is sent, no item is created, and the document reading position and focus are restored.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac5-acceptance-edge",
+      "title": "PANV-63282: AC5 - Edge: saved passage and return link",
+      "acIds": ["AC5"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. Selected-passage feedback is submitted from a deep reading position.",
+      "steps": ["Open the saved item and choose its source link."],
+      "expected": "The exact selected text and relevant section link are retained and the Viewer returns to the correct reading place.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac3-four-lines",
+      "title": "PANV-63282: AC3 - Collapse a passage of exactly four rendered lines",
+      "acIds": ["AC3"],
+      "preconditions": "An approved synthetic passage that renders as four lines at a fixed Viewer width and font.",
+      "steps": [
+        "Open feedback from the four-line passage.",
+        "Verify the initial preview and expand with Show more.",
+        "Compare the full text with the fixture and collapse with Show less."
+      ],
+      "expected": "The preview initially collapses, expands to the exact passage, then collapses again. The captured text is unchanged.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac5-cancel-focus",
+      "title": "PANV-63282: AC5 - Restore reading place and focus on cancel",
+      "acIds": ["AC5"],
+      "preconditions": "An approved synthetic passage at a nonzero reading position.",
+      "steps": [
+        "Record the section and reading position and open feedback from the selection action.",
+        "Cancel and inspect the active section, position and focused control."
+      ],
+      "expected": "The original reading place is restored and focus returns to the initiating control.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac5-saved-passage",
+      "title": "PANV-63282: AC5 - Verify the saved passage and source section",
+      "acIds": ["AC5"],
+      "preconditions": "Approved synthetic passages and a supported feedback readback and cleanup path.",
+      "steps": [
+        "Record the selected passage and relevant section.",
+        "Submit feedback with a unique run marker and open the owned item.",
+        "Compare the saved passage and follow the source link.",
+        "Remove only the owned item and verify cleanup."
+      ],
+      "expected": "The owned item contains the exact captured text and its link opens the relevant document section.",
+      "readiness": "manual",
+      "reviewed": false
     }
   ],
   "clarifications": [
-    "Draft per criterion; QA must split independent scenarios, confirm fixtures/oracles and review semantic completeness. Not runnable bindings or verified coverage."
+    "These cases are draft designs. Verify fixtures, expected results, and cleanup before review or live execution.",
+    "Use fixed viewport and font conditions for the rendered-line boundary. Confirm how valid boundary-adjacent and stale selections are defined.",
+    "Confirm where to read back the saved passage and which keyboard and accessibility checks the synthetic Viewer can perform."
   ]
 }

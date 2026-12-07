@@ -1,0 +1,15 @@
+[
+  {
+    "story": "PANV-63283",
+    "caseIds": [
+      "ac4-acceptance",
+      "ac4-acceptance-negative",
+      "ac4-acceptance-edge",
+      "ac4-submit-result",
+      "ac4-submit-missing-content"
+    ],
+    "issueKey": "PANV-63375",
+    "reason": "These cases depend on the ADR-020 Search feedback source-provenance contract for submitted feedback.",
+    "unblockWhen": "Record MX QA evidence on the target build that management or reporting can distinguish submitted result feedback from missing-content feedback and that missing-content feedback has no fabricated document target."
+  }
+]

@@ -2,6 +2,8 @@ import type { Plan, TestResult } from './types.js';
 import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile, rename, open } from 'node:fs/promises';
 import path from 'node:path';
+import { validatePlanDependencies } from './native-dependencies.js';
+import type { PlanDependency } from './native-dependencies.js';
 
 export const hash = (value: unknown) =>
   createHash('sha256')
@@ -142,11 +144,19 @@ export function validatePlan(input: unknown): Plan {
     if (c.reviewed !== undefined && typeof c.reviewed !== 'boolean')
       throw new Error(`Invalid review flag on ${c.id}`);
   }
+  validatePlanDependencies(plan);
   return plan;
 }
 export function reviewedPlan(plan: Plan): Plan {
   validatePlan(plan);
-  return { ...plan, cases: plan.cases.filter((c) => c.reviewed === true) };
+  const cases = plan.cases.filter((c) => c.reviewed === true);
+  const reviewedIds = new Set(cases.map(({ id }) => id));
+  const dependencies = plan.dependencies?.flatMap<PlanDependency>((rule) => {
+    if (!rule.caseIds) return [rule];
+    const caseIds = rule.caseIds.filter((id) => reviewedIds.has(id));
+    return caseIds.length ? [{ ...rule, caseIds }] : [];
+  });
+  return { ...plan, cases, dependencies };
 }
 export function coverage(input: unknown) {
   const plan = validatePlan(input);

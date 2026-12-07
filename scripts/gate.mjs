@@ -1,7 +1,25 @@
 import { readFileSync } from 'node:fs';
-const report = JSON.parse(
-  readFileSync(process.argv[2] || 'artifacts/playwright.json', 'utf8'),
-);
+const path = process.argv[2] || 'artifacts/playwright.json';
+let report;
+try {
+  report = JSON.parse(readFileSync(path, 'utf8'));
+} catch (error) {
+  console.error(
+    error.code === 'ENOENT'
+      ? `BLOCKED: Playwright report was not generated (${path}). Review the earlier job steps.`
+      : `BLOCKED: Playwright report could not be read (${path}).`,
+  );
+  process.exit(2);
+}
+if (
+  !Array.isArray(report?.suites) ||
+  !['expected', 'unexpected', 'skipped', 'flaky'].every(
+    (key) => Number.isInteger(report.stats?.[key]) && report.stats[key] >= 0,
+  )
+) {
+  console.error(`BLOCKED: Invalid Playwright report (${path}).`);
+  process.exit(2);
+}
 const gaps = [];
 function walk(s) {
   for (const spec of s.specs || [])

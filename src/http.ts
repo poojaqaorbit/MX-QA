@@ -32,7 +32,7 @@ export class HttpClient {
         });
       } catch {
         throw new Error(
-          `${method} ${url.pathname} transport failure; writes may have an uncertain outcome`,
+          `${method} ${url.pathname} transport failure${method === 'GET' ? '' : '; writes may have an uncertain outcome'}`,
         );
       }
       if (

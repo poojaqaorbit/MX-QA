@@ -22,6 +22,10 @@ import { HttpClient } from '../src/http.js';
 import { TestRail } from '../src/testrail.js';
 import { Jira } from '../src/jira.js';
 import { generate } from '../src/generate.js';
+import {
+  playwrightDraft,
+  suggestPlaywrightChecks,
+} from '../src/playwright-draft.js';
 import { runPlan, validateBindings } from '../src/runner.js';
 import { fileDefects } from '../src/workflow.js';
 
@@ -154,6 +158,56 @@ void test('AI must be explicitly configured before sending requirements', async 
     /company-approved/,
   );
   assert.equal(calls, 0);
+});
+void test('Playwright authoring drafts preserve the selected AC and require approval before sending it', async () => {
+  const story = structuredClone(plan);
+  story.acceptanceCriteria.push({ id: 'AC2', text: 'Unrelated requirement' });
+  const draft = playwrightDraft(story, 'title');
+  assert.equal(draft.status, 'draft');
+  assert.equal(draft.sourceRevision, story.sourceRevision);
+  assert.deepEqual(draft.acceptanceCriteria, [story.acceptanceCriteria[0]]);
+  assert.throws(() => playwrightDraft(story, 'unknown'), /Unknown case/);
+
+  const aiEnv = { AI_ENABLED: 'true' };
+  const proposal = {
+    scenarioNotes: ['Read the document title'],
+    locatorChecks: ['Inspect the heading role'],
+    evidenceGaps: [],
+  };
+  let requests = 0;
+  const fetcher = async (_url: URL, options?: RequestInit) => {
+    requests++;
+    const body = JSON.parse(String(options?.body));
+    assert.equal(body.store, false);
+    assert.deepEqual(JSON.parse(body.input).acceptanceCriteria, [
+      story.acceptanceCriteria[0],
+    ]);
+    return Response.json({
+      status: 'completed',
+      output: [
+        { content: [{ type: 'output_text', text: JSON.stringify(proposal) }] },
+      ],
+    });
+  };
+  await assert.rejects(
+    suggestPlaywrightChecks(draft, aiEnv, fetcher),
+    /company-approved/,
+  );
+  assert.equal(requests, 0);
+  assert.deepEqual(
+    await suggestPlaywrightChecks(
+      draft,
+      {
+        ...aiEnv,
+        AI_DATA_SHARING_APPROVED: 'true',
+        OPENAI_MODEL: 'test-model',
+        OPENAI_API_KEY: 'test-key',
+      },
+      fetcher,
+    ),
+    proposal,
+  );
+  assert.equal(requests, 1);
 });
 void test('Jira reads custom AC field and all comment pages', async () => {
   const j = new Jira(
@@ -337,6 +391,43 @@ const binding: Bindings = {
     },
   },
 };
+void test('a ready JSON workflow case is held before browser launch when its Jira dependency is unverified', async () => {
+  const blockedCaseId = 'ac4-acceptance';
+  const report = await runPlan(
+    {
+      ...plan,
+      issueKey: 'PANV-63283',
+      acceptanceCriteria: [{ id: 'AC4', text: 'Persist Search provenance' }],
+      cases: [{ ...plan.cases[0], id: blockedCaseId, acIds: ['AC4'] }],
+      dependencies: [
+        {
+          acIds: ['AC4'],
+          issueKey: 'PANV-63375',
+          reason: 'Search provenance is required',
+          unblockWhen: 'Verify persistence in the deployed QA build',
+        },
+      ],
+    },
+    { ...binding, cases: { [blockedCaseId]: binding.cases.title } },
+    env,
+    {
+      ...fakeBrowser([]),
+      chromium: {
+        async launch() {
+          assert.fail('A dependency-blocked case must not launch a browser');
+        },
+      },
+    },
+  );
+  assert.equal(report.counts.blocked, 1);
+  assert.equal(report.counts.passed, 0);
+  const result = report.results[0];
+  assert.equal(result.build, env.MX_BUILD);
+  assert.deepEqual(result.attempts, []);
+  assert.match(result.observed ?? '', /PANV-63375/);
+  assert.equal(result.dependencies?.[0].state, 'blocked');
+  assert.ok(result.dependencies?.[0].unblockWhen);
+});
 void test('reproduced assertion mismatch becomes a candidate, not an automatic unverified bug', async () => {
   const report = await runPlan(
     plan,

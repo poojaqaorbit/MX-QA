@@ -7,6 +7,8 @@ import { readJSON, Journal, plain } from '../src/core.js';
 import {
   planEpic,
   criteria,
+  mergeSupplementalCases,
+  writeEpicPreview,
   publishEpic,
   type EpicSnapshot,
 } from '../src/epic.js';
@@ -14,7 +16,7 @@ import { Jira } from '../src/jira.js';
 import { TestRail } from '../src/testrail.js';
 import { classify, redact } from '../src/triage.js';
 import { affected } from '../src/impact.js';
-import type { RemoteItem } from '../src/types.js';
+import type { Plan, RemoteItem } from '../src/types.js';
 const jiraEnv = {
   JIRA_BASE_URL: 'https://jira.example',
   JIRA_EMAIL: 'synthetic',
@@ -44,6 +46,25 @@ void test('criteria parser retains source text and recognises Markdown heading f
     ['AC1', 'AC2'],
   );
   assert.match(plain('<p>AC 1 - One</p><p>Given user</p>'), /\n/);
+});
+void test('supplemental drafts preserve approvals and require matching criteria', async () => {
+  const original = planEpic(
+    await readJSON<EpicSnapshot>('requirements/epic-snapshot.json'),
+  ).plans[0];
+  const draft = await readJSON<Plan>(
+    'requirements/drafts/PANV-63279.plan.json',
+  );
+  original.cases[0].reviewed = true;
+  const merged = mergeSupplementalCases(original, draft);
+  assert.equal(original.cases.length, original.acceptanceCriteria.length);
+  assert.ok(merged.cases.length > original.cases.length);
+  assert.deepEqual(
+    merged.cases.filter(({ reviewed }) => reviewed),
+    [original.cases[0]],
+  );
+  assert.deepEqual(mergeSupplementalCases(merged, draft), merged);
+  draft.acceptanceCriteria[0].text += ' A changed expected outcome.';
+  assert.throws(() => mergeSupplementalCases(original, draft), /reconcile/);
 });
 void test('incomplete and duplicated epic snapshots fail closed', async () => {
   const source = await readJSON<EpicSnapshot>(
@@ -130,7 +151,15 @@ void test('epic TestRail sync creates stable epic/story hierarchy and reuses cas
     if (route === 'get_suite/64809')
       return Response.json({ id: 64809, project_id: 8 });
     if (route === 'get_sections/8')
-      return Response.json({ sections, _links: { next: null } });
+      return Response.json({
+        sections: sections.map((section) => ({
+          ...section,
+          description: section.description
+            ? `<p>${section.description}</p>\n`
+            : undefined,
+        })),
+        _links: { next: null },
+      });
     if (route === 'get_templates/8') return Response.json([{ id: 1 }]);
     if (route === 'get_case_fields')
       return Response.json(
@@ -164,12 +193,38 @@ void test('epic TestRail sync creates stable epic/story hierarchy and reuses cas
   const jira = new Jira(jiraEnv);
   jira.assertCurrent = async () => {};
   const a = await publishEpic(epic, jira, tr, journal, env);
+  const freshJournal = new Journal(
+    path.join(path.dirname(journal.file), 'fresh.json'),
+  );
+  const savedEpic = await tr.ensureSection(epic.epicKey, 10, freshJournal);
+  assert.equal(savedEpic.id, sections[1].id);
+  assert.equal(
+    (await tr.ensureSection(epic.plans[0].issueKey, savedEpic.id, freshJournal))
+      .id,
+    sections[2].id,
+  );
   const b = await publishEpic(epic, jira, tr, journal, env);
   assert.deepEqual(a, b);
   assert.equal(writes, 6);
   assert.equal(sections[1].parent_id, 10);
   assert.equal(sections[2].parent_id, sections[1].id);
   assert.equal(cases.length, 4);
+  sections.push({
+    id: 90,
+    parent_id: 10,
+    name: 'PANV-99999',
+    description: 'Manual section',
+  });
+  await assert.rejects(
+    tr.ensureSection('PANV-99999', 10, freshJournal),
+    /without a matching ownership marker/,
+  );
+  sections.push({ ...sections[1], id: 91 });
+  await assert.rejects(
+    tr.ensureSection(epic.epicKey, 10, freshJournal),
+    /Duplicate managed sections/,
+  );
+  assert.equal(writes, 6);
 });
 void test('classification separates environment, data, automation and suspected product failures', () => {
   const e = {
@@ -208,6 +263,7 @@ void test('structured logs redact secret fields, bearer values and URL query str
 });
 void test('impact selection always retains baseline and expands shared changes', () => {
   assert.deepEqual(affected(['src/runner.ts']).selected, [
+    'tests/api',
     'tests/local',
     'tests/live',
   ]);
@@ -216,4 +272,16 @@ void test('impact selection always retains baseline and expands shared changes',
       'tests/live/readiness.spec.ts',
     ),
   );
+});
+void test('epic refresh refuses to replace an existing reviewed directory', async () => {
+  const root = await mkdtemp(path.join(tmpdir(), 'mx-epic-preview-'));
+  const directory = path.join(root, 'draft');
+  const draft = planEpic(
+    await readJSON<EpicSnapshot>('requirements/epic-snapshot.json'),
+  );
+  const first = await writeEpicPreview(draft, directory);
+  draft.plans[0].cases[0].reviewed = true;
+  await assert.rejects(writeEpicPreview(draft, directory), /already exists/);
+  const existing = await readJSON<typeof draft>(first.plan);
+  assert.equal(existing.plans[0].cases[0].reviewed, false);
 });

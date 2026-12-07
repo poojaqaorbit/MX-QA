@@ -25,6 +25,14 @@
       "text": "AC 5 — Return to Search without creating feedback\n\n**Given** I opened structured feedback from a Search result or empty Search state  \n**When** I cancel or close the form without submitting  \n**Then** I return to Search with my existing query and results or empty state preserved  \n**And** no rating, reaction, or feedback item is created."
     }
   ],
+  "dependencies": [
+    {
+      "acIds": ["AC4"],
+      "issueKey": "PANV-63375",
+      "reason": "These cases depend on the ADR-020 Search feedback source-provenance contract for submitted feedback.",
+      "unblockWhen": "Record MX QA evidence on the target build that management or reporting can distinguish submitted result feedback from missing-content feedback and that missing-content feedback has no fabricated document target."
+    }
+  ],
   "cases": [
     {
       "id": "ac1-acceptance",
@@ -100,9 +108,196 @@
       ],
       "expected": "AC 5 — Return to Search without creating feedback\n\n**Given** I opened structured feedback from a Search result or empty Search state  \n**When** I cancel or close the form without submitting  \n**Then** I return to Search with my existing query and results or empty state preserved  \n**And** no rating, reaction, or feedback item is created.",
       "readiness": "manual"
+    },
+    {
+      "id": "ac1-acceptance-negative",
+      "title": "PANV-63283: AC1 - Negative: feedback action without result",
+      "acIds": ["AC1"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. Search has no usable result or the selected result is no longer available.",
+      "steps": ["Choose a result feedback action."],
+      "expected": "The result form does not open with a stale result and no record is created.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac1-acceptance-edge",
+      "title": "PANV-63283: AC1 - Edge: multiple similar results",
+      "acIds": ["AC1"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. Search shows multiple results with similar titles.",
+      "steps": ["Choose one result feedback action."],
+      "expected": "The form carries the exact chosen result and does not use a neighboring result.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac2-acceptance-negative",
+      "title": "PANV-63283: AC2 - Negative: editable or mismatched search context",
+      "acIds": ["AC2"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. Result feedback form is open.",
+      "steps": ["Attempt to change the query, title, or document ID context."],
+      "expected": "Those fields remain read-only and the submitted item cannot be associated with a different result.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac2-acceptance-edge",
+      "title": "PANV-63283: AC2 - Edge: long query and title",
+      "acIds": ["AC2"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The query and result title are long or contain special characters.",
+      "steps": ["The form opens."],
+      "expected": "The complete read-only context remains accessible without truncation that changes meaning or layout overflow.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac3-acceptance-negative",
+      "title": "PANV-63283: AC3 - Negative: missing-content form linked to a result",
+      "acIds": ["AC3"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. Search returns no results.",
+      "steps": ["Choose the missing-content action."],
+      "expected": "The form is marked as missing-content feedback and has no result or document association.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac3-acceptance-edge",
+      "title": "PANV-63283: AC3 - Edge: empty query and transient no-results state",
+      "acIds": ["AC3"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The query is empty or results temporarily disappear during loading.",
+      "steps": ["The missing-content action is evaluated."],
+      "expected": "The action is shown only for the valid empty-search state and does not create a record from a transient loading state.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac4-acceptance-negative",
+      "title": "PANV-63283: AC4 - Negative: scenarios become indistinguishable",
+      "acIds": ["AC4"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. One result-feedback item and one missing-content item are submitted.",
+      "steps": ["Their management and reporting data is inspected."],
+      "expected": "The two source scenarios remain distinguishable and missing-content data has no fabricated result or document ID.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac4-acceptance-edge",
+      "title": "PANV-63283: AC4 - Edge: duplicate titles and queries",
+      "acIds": ["AC4"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. Two result items share a title or two missing-content items share a query.",
+      "steps": ["The items are listed and reported."],
+      "expected": "Their scenario and stable identifiers distinguish them without collapsing records.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac5-acceptance-negative",
+      "title": "PANV-63283: AC5 - Negative: cancel creates Search feedback",
+      "acIds": ["AC5"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. Feedback was opened from a result or empty Search state.",
+      "steps": ["Cancel or close the form."],
+      "expected": "No rating, reaction, or feedback item is created and no submission request is sent.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac5-acceptance-edge",
+      "title": "PANV-63283: AC5 - Edge: restore paginated Search state",
+      "acIds": ["AC5"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. Search has a query, result page, filters, and scroll position.",
+      "steps": ["Cancel from a result or empty state."],
+      "expected": "The same query, page, filters, results or empty state, focus, and reading position are restored.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac1-open-no-write",
+      "title": "PANV-63283: AC1 - Open result feedback without writing a rating or reaction",
+      "acIds": ["AC1"],
+      "preconditions": "A completed Search with an approved synthetic result and a supported readback for ratings, reactions and feedback.",
+      "steps": [
+        "Record the query, chosen result and current user-owned state.",
+        "Open the result feedback form without submitting.",
+        "Compare user-owned ratings, reactions and feedback with the baseline."
+      ],
+      "expected": "The form opens for the chosen result and no rating, reaction or feedback record is added.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac3-open-no-write",
+      "title": "PANV-63283: AC3 - Open missing-content feedback without creating an item",
+      "acIds": ["AC3"],
+      "preconditions": "A completed no-results query and a supported readback for user-owned feedback.",
+      "steps": [
+        "Record the query and baseline user-owned feedback.",
+        "Open the missing-content form without submitting.",
+        "Compare captured query, result association and persisted feedback with the fixture."
+      ],
+      "expected": "The form shows the read-only query and has no selected result or document. No feedback item is added.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac4-submit-result",
+      "title": "PANV-63283: AC4 - Verify the persisted Search-result scenario",
+      "acIds": ["AC4"],
+      "preconditions": "An approved synthetic result, a unique run marker, and supported feedback readback, reporting and cleanup.",
+      "steps": [
+        "Submit result feedback for the approved search result.",
+        "Read the owned item in management and reporting.",
+        "Compare source, scenario, title and document ID with the chosen result.",
+        "Remove only the owned item and verify cleanup."
+      ],
+      "expected": "The item is identified as Search result feedback in management and reporting and retains the expected result title and document ID.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac4-submit-missing-content",
+      "title": "PANV-63283: AC4 - Verify the persisted missing-content scenario",
+      "acIds": ["AC4"],
+      "preconditions": "An approved completed no-results query, a unique run marker, and supported feedback readback, reporting and cleanup.",
+      "steps": [
+        "Submit missing-content feedback for the approved query.",
+        "Read the owned item in management and reporting.",
+        "Verify its source and scenario and check result and document association.",
+        "Remove only the owned item and verify cleanup."
+      ],
+      "expected": "The item is identified as missing-content feedback from Search in management and reporting, without a result or document ID.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac5-cancel-result",
+      "title": "PANV-63283: AC5 - Return to Search results without creating feedback",
+      "acIds": ["AC5"],
+      "preconditions": "An approved query with results and an observable baseline for user-owned ratings, reactions and feedback.",
+      "steps": [
+        "Record the current query, results and user-owned state.",
+        "Open feedback for a result and cancel without submitting.",
+        "Compare the Search view and user-owned state with the baseline."
+      ],
+      "expected": "The original query and results return. No rating, reaction or feedback item is created.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac5-cancel-empty",
+      "title": "PANV-63283: AC5 - Return to the empty Search state without creating feedback",
+      "acIds": ["AC5"],
+      "preconditions": "An approved completed no-results query and an observable baseline for user-owned ratings, reactions and feedback.",
+      "steps": [
+        "Record the query, empty state and user-owned state.",
+        "Open missing-content feedback and close without submitting.",
+        "Compare the Search view and user-owned state with the baseline."
+      ],
+      "expected": "The original query and empty state return. No rating, reaction or feedback item is created.",
+      "readiness": "manual",
+      "reviewed": false
     }
   ],
   "clarifications": [
-    "Draft per criterion; QA must split independent scenarios, confirm fixtures/oracles and review semantic completeness. Not runnable bindings or verified coverage."
+    "These cases are draft designs. Verify fixtures, expected results, and cleanup before review or live execution.",
+    "Confirm supported readback of ratings, reactions, and feedback, plus access to management and reporting. Clarify empty-query and result-refresh behavior independently of a completed no-results search."
   ]
 }

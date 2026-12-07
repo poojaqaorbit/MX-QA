@@ -1,5 +1,5 @@
 {
-  "name": "mx-qa-foundation",
+  "name": "mx-continuous-quality-engineering-framework",
   "version": "0.3.0",
   "private": true,
   "type": "module",
@@ -19,11 +19,15 @@
     "check": "npm run typecheck && npm run lint && npm run format:check && npm test",
     "test:local": "playwright test --project=local",
     "test:live": "playwright test --project=live",
+    "test:aligned": "npm run build && node --env-file-if-exists=.env dist/src/live-selection.js",
+    "test:bulk": "npm run build && node --use-system-ca --env-file-if-exists=.env dist/src/bulk.js",
     "test:discovery": "playwright test --list",
     "epic:preview": "npm run agent -- epic-plan --snapshot requirements/epic-snapshot.json",
     "workflow": "npm run build && node --use-system-ca --env-file-if-exists=.env dist/src/orchestrate.js",
     "impact": "npm run build && node dist/src/impact.js",
     "auth": "playwright codegen --save-storage=.auth/viewer.json https://qa-dev.panviva.io/portal/t/vivabank/collaboration",
+    "debug:local": "playwright test --project=local --debug --reporter=list --output=work/debug-local/test-results",
+    "debug:trace": "playwright show-trace",
     "report": "playwright show-report",
     "test:api": "playwright test --project=local-api",
     "verify:evidence": "node scripts/verify-evidence.mjs"

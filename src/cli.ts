@@ -1,4 +1,4 @@
-import { planEpic, pullEpic, writeEpic, publishEpic } from './epic.js';
+import { planEpic, pullEpic, writeEpicPreview, publishEpic } from './epic.js';
 import type { EpicSnapshot, EpicPlan } from './epic.js';
 import type { Source, Bindings, Report, Mapping } from './types.js';
 import {
@@ -13,8 +13,14 @@ import {
 import { Jira } from './jira.js';
 import { TestRail } from './testrail.js';
 import { generate } from './generate.js';
+import {
+  playwrightDraft,
+  suggestPlaywrightChecks,
+} from './playwright-draft.js';
 import { runPlan } from './runner.js';
 import { fileDefects } from './workflow.js';
+import { preparePilot } from './pilot.js';
+import { isNativeResults, previewNativeResults } from './native-preview.js';
 
 const [cmd, ...args] = process.argv.slice(2);
 const arg = (name: string, fallback: string): string => {
@@ -30,22 +36,25 @@ const apply = args.includes('--apply');
 const planPath = arg('--plan', 'examples/PANV-63279.plan.json');
 const reportPath = arg('--report', 'work/report.json');
 try {
-  if (cmd === 'epic-pull') {
+  if (cmd === 'pilot') {
+    console.log(JSON.stringify(await preparePilot(args), null, 2));
+  } else if (cmd === 'epic-pull') {
     const epic = await pullEpic(
       new Jira(),
       arg('--epic', 'PANV-63274'),
       arg('--statuses', 'Merged').split(','),
     );
-    console.log(await writeEpic(epic));
+    console.log(await writeEpicPreview(epic, arg('--out', '') || undefined));
   } else if (cmd === 'epic-plan') {
     console.log(
-      await writeEpic(
+      await writeEpicPreview(
         planEpic(
           await readJSON<EpicSnapshot>(
             arg('--snapshot', 'requirements/epic-snapshot.json'),
           ),
           arg('--statuses', 'Merged').split(','),
         ),
+        arg('--out', '') || undefined,
       ),
     );
   } else if (cmd === 'epic-publish') {
@@ -85,7 +94,7 @@ try {
       JSON.stringify(
         {
           node: process.version,
-          suite: process.env.TESTRAIL_SUITE_ID || 64809,
+          suite: process.env.TESTRAIL_SUITE_ID || null,
           qaOrigin: process.env.MX_BASE_URL || 'https://qa-dev.panviva.io',
           credentialsConfigured: Object.fromEntries(
             [
@@ -116,6 +125,17 @@ try {
     console.log(
       'Draft generated. Check semantic coverage and clarification items; no remote changes.',
     );
+  } else if (cmd === 'playwright-draft') {
+    const draft = playwrightDraft(
+      validatePlan(await readJSON(arg('--plan', 'work/plan.json'))),
+      arg('--case', ''),
+    );
+    const aiProposal = args.includes('--ai')
+      ? await suggestPlaywrightChecks(draft)
+      : undefined;
+    const output = `work/playwright-drafts/${draft.issueKey}-${draft.case.id}.json`;
+    await saveJSON(output, { ...draft, aiProposal });
+    console.log(`Saved Playwright authoring draft to ${output}`);
   } else if (cmd === 'demo') {
     const plan = validatePlan(await readJSON('examples/PANV-63279.plan.json'));
     await saveJSON('work/demo-coverage.json', coverage(plan));
@@ -191,61 +211,91 @@ try {
     console.log(JSON.stringify(report.counts));
     if (report.counts.failed || report.counts.blocked || report.counts.skipped)
       process.exitCode = 2;
-  } else if (cmd === 'publish-results') {
-    const report = await readJSON<Report>(reportPath),
-      mapping = await readJSON<Mapping>(arg('--mapping', 'work/case-map.json'));
-    if (!apply)
+  } else if (cmd === 'publish-results' || cmd === 'file-bugs') {
+    const input = await readJSON(reportPath);
+    if (isNativeResults(input)) {
+      if (apply)
+        throw new Error(
+          'Native Playwright results support preview only. Review the proposed actions before any external publication.',
+        );
       console.log(
-        JSON.stringify({
-          mode: 'preview',
-          counts: report.counts,
-          issue: report.issueKey,
-        }),
-      );
-    else
-      await locked(async () => {
-        const p = validatePlan(await readJSON(planPath));
-        await new Jira().assertCurrent(p);
-        if (p.sourceRevision !== report.sourceRevision)
-          throw new Error('Stale report');
-        console.log(
-          await new TestRail().publishResults(
-            report,
-            mapping,
-            await new Journal().load(),
+        JSON.stringify(
+          await previewNativeResults(
+            input,
+            reportPath,
+            cmd === 'file-bugs' ? 'jira' : 'testrail',
+            {
+              epicPlan: args.includes('--epic-plan')
+                ? arg('--epic-plan', '')
+                : undefined,
+              mapping: args.includes('--mapping')
+                ? arg('--mapping', '')
+                : undefined,
+              jira: args.includes('--check-current') ? new Jira() : undefined,
+            },
           ),
-        );
-      });
-  } else if (cmd === 'file-bugs') {
-    const report = await readJSON<Report>(reportPath),
-      plan = validatePlan(await readJSON(planPath));
-    if (!apply)
-      console.log(
-        JSON.stringify({
-          mode: 'preview',
-          failures: report.results
-            .filter((r) => r.status === 'failed')
-            .map((r) => ({
-              caseId: r.caseId,
-              classification: r.classification,
-            })),
-        }),
+          null,
+          2,
+        ),
       );
-    else
-      await locked(async () => {
-        const actions = await fileDefects(
-          report,
-          plan,
-          new Jira(),
-          await new Journal().load(),
-          { apply, enabled: process.env.AUTO_CREATE_BUGS === 'true' },
+    } else if (cmd === 'publish-results') {
+      const report = input as Report;
+      const mapping = await readJSON<Mapping>(
+        arg('--mapping', 'work/case-map.json'),
+      );
+      if (!apply)
+        console.log(
+          JSON.stringify({
+            mode: 'preview',
+            counts: report.counts,
+            issue: report.issueKey,
+          }),
         );
-        await saveJSON(reportPath, report);
-        console.log(JSON.stringify(actions));
-      });
+      else
+        await locked(async () => {
+          const p = validatePlan(await readJSON(planPath));
+          await new Jira().assertCurrent(p);
+          if (p.sourceRevision !== report.sourceRevision)
+            throw new Error('Stale report');
+          console.log(
+            await new TestRail().publishResults(
+              report,
+              mapping,
+              await new Journal().load(),
+            ),
+          );
+        });
+    } else {
+      const report = input as Report;
+      const plan = validatePlan(await readJSON(planPath));
+      if (!apply)
+        console.log(
+          JSON.stringify({
+            mode: 'preview',
+            failures: report.results
+              .filter((r) => r.status === 'failed')
+              .map((r) => ({
+                caseId: r.caseId,
+                classification: r.classification,
+              })),
+          }),
+        );
+      else
+        await locked(async () => {
+          const actions = await fileDefects(
+            report,
+            plan,
+            new Jira(),
+            await new Journal().load(),
+            { apply, enabled: process.env.AUTO_CREATE_BUGS === 'true' },
+          );
+          await saveJSON(reportPath, report);
+          console.log(JSON.stringify(actions));
+        });
+    }
   } else {
     console.log(
-      'Commands: epic-pull | epic-plan | epic-publish | doctor | demo | pull --issue PANV-63279 | generate | coverage | inspect-testrail | publish-cases | run | file-bugs | publish-results\nOptions: --plan FILE --bindings FILE --report FILE --mapping FILE --apply. See README.md.',
+      'Commands: pilot --source snapshot|jira [--story KEY] [--reviewed-plan FILE] | epic-pull [--out NEW_DIRECTORY] | epic-plan [--out NEW_DIRECTORY] | epic-publish | doctor | demo | pull --issue PANV-63279 | generate | playwright-draft --plan FILE --case CASE_ID [--ai] | coverage | inspect-testrail | publish-cases | run | file-bugs | publish-results\nOptions: --plan FILE --bindings FILE --report FILE --mapping FILE --apply. See README.md.',
     );
   }
 } catch (e) {

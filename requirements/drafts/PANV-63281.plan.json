@@ -73,9 +73,121 @@
       ],
       "expected": "AC 4 — Scenario: Cancel section feedback**\n\nGiven I opened the form from a section\n\nWhen I cancel\n\nThen I return to the same section without creating an item.",
       "readiness": "manual"
+    },
+    {
+      "id": "ac1-acceptance-negative",
+      "title": "PANV-63281: AC1 - Negative: missing section context",
+      "acIds": ["AC1"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The selected section cannot be resolved.",
+      "steps": ["Choose section feedback."],
+      "expected": "The form does not open with an empty or unrelated section and an actionable error is shown.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac1-acceptance-edge",
+      "title": "PANV-63281: AC1 - Edge: subsection or task target",
+      "acIds": ["AC1"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. Feedback is started from a subsection or task within a section.",
+      "steps": ["The form opens."],
+      "expected": "The selected document and section context remain read-only and the more specific subsection or task target is preserved.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac2-acceptance-negative",
+      "title": "PANV-63281: AC2 - Negative: forged section identity",
+      "acIds": ["AC2"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. Section feedback is submitted.",
+      "steps": [
+        "The client changes the document, version, section, or task identifiers."
+      ],
+      "expected": "The service rejects or ignores the tampered identity and records the authorized source context.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac2-acceptance-edge",
+      "title": "PANV-63281: AC2 - Edge: section without task",
+      "acIds": ["AC2"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The selected section has no subsection or task.",
+      "steps": ["The item is created."],
+      "expected": "Document, version, and section identity are recorded while the optional task field is absent rather than populated with a false value.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac3-acceptance-negative",
+      "title": "PANV-63281: AC3 - Negative: stale source link",
+      "acIds": ["AC3"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The source section is unavailable or unauthorized.",
+      "steps": ["Choose View document from saved feedback."],
+      "expected": "Navigation does not open a different section and an actionable unavailable state is shown.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac3-acceptance-edge",
+      "title": "PANV-63281: AC3 - Edge: deep-link restoration",
+      "acIds": ["AC3"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The feedback originated from a nested section or task.",
+      "steps": ["Choose View document."],
+      "expected": "The Viewer opens the exact relevant section or task, not merely the document root.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac4-acceptance-negative",
+      "title": "PANV-63281: AC4 - Negative: cancel creates section item",
+      "acIds": ["AC4"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. Section feedback form is open.",
+      "steps": ["Cancel."],
+      "expected": "No item is created and the same section remains selected.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac4-acceptance-edge",
+      "title": "PANV-63281: AC4 - Edge: cancel after context refresh",
+      "acIds": ["AC4"],
+      "preconditions": "Authorized synthetic tenant/account and agreed document/section/search data; confirm deployed build and story-specific prototype baseline. The section refreshes while the form is open.",
+      "steps": ["Cancel."],
+      "expected": "The user returns to the original authorized section without losing focus or being moved to the document root.",
+      "readiness": "needs-clarification",
+      "reviewed": false
+    },
+    {
+      "id": "ac2-with-task",
+      "title": "PANV-63281: AC2 - Verify persisted section identity with a task",
+      "acIds": ["AC2"],
+      "preconditions": "An approved synthetic document with known document, version, section and task identities and a supported readback and cleanup path.",
+      "steps": [
+        "Record the expected document ID, version, section ID and task or subsection identity.",
+        "Submit section feedback from that target with a unique run marker.",
+        "Read back the owned item and compare the recorded values.",
+        "Remove only the owned item and verify cleanup."
+      ],
+      "expected": "The item retains the expected document ID, version, section ID and task or subsection identity.",
+      "readiness": "manual",
+      "reviewed": false
+    },
+    {
+      "id": "ac3-view-document",
+      "title": "PANV-63281: AC3 - Open the saved item’s exact source section",
+      "acIds": ["AC3"],
+      "preconditions": "An owned synthetic feedback item from a known non-root document section.",
+      "steps": [
+        "Record the expected document and section identity.",
+        "Open the saved item and choose View document.",
+        "Compare the loaded document and active section with the recorded fixture."
+      ],
+      "expected": "The Viewer opens the expected document at the relevant section.",
+      "readiness": "manual",
+      "reviewed": false
     }
   ],
   "clarifications": [
-    "Draft per criterion; QA must split independent scenarios, confirm fixtures/oracles and review semantic completeness. Not runnable bindings or verified coverage."
+    "These cases are draft designs. Verify fixtures, expected results, and cleanup before review or live execution.",
+    "Confirm the supported way to read back persisted context and clean up owned feedback. Clarify the expected destination for task-level and unavailable source links."
   ]
 }
